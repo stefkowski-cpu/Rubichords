@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,'missing '+a);return html.slice(i,j);};
 // Gespeicherte Auswahl, Standardwerte und Uebernahme der alten Griffanzeige
 function prefs(stored,broken){
-  const c={localStorage:{getItem:k=>{if(broken)throw new Error('blocked');return stored[k]??null;},setItem(){}},CP_AUTO_KEY:'rubichord_cp_auto'};
+  const c={rcStore:{getItem:k=>{if(broken)throw new Error('blocked');return stored[k]??null;},setItem(){}},CP_AUTO_KEY:'rubichord_cp_auto'};
   vm.createContext(c);
   vm.runInContext(slice('function playerPref(','let playReturnToList'),c);
   vm.runInContext(slice('let cpAuto =','let cpTimer'),c);

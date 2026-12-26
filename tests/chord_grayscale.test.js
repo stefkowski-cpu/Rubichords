@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const code=html.slice(html.indexOf('// ===== CHORD COLORS ====='),html.indexOf('// ===== PREFERENCES ====='));
 const storage=new Map(), classes=new Set(),toggle={checked:false};
-const ctx={localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{body:{classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)}},getElementById:()=>toggle},customGripFor:name=>name==='Own'?{color:'#67fd12'}:null};
+const ctx={rcStore:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{body:{classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)}},getElementById:()=>toggle},customGripFor:name=>name==='Own'?{color:'#67fd12'}:null};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 ctx.initChordGrayscale();assert.equal(toggle.checked,false);
 const customColors=JSON.stringify({C:'#123456',G:'#abc123'});storage.set('chordColors',customColors);

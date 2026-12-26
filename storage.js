@@ -1,11 +1,11 @@
 'use strict';
 // RubiChord's independent local data and backup format.
-const RC_DB='rubichord-media-v1', RC_PREFIX='rubichord_', RC_LIMIT=120*1024*1024;
+const RC_LIMIT=120*1024*1024, RC_FILE_LIMIT=180*1024*1024;
 const rcText=(v,n=100000)=>typeof v==='string'?v.slice(0,n):'';
 const rcSafeId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
 function rcId(v){return rcSafeId(v)?v:uid();}
 function rcChord(c){
-  if(!c||typeof c.chord!=='string'||!GRIP_NAME_RE.test(c.chord))throw Error('Ungültiger Akkord');
+  if(!c||typeof c.chord!=='string'||!(GRIP_NAME_RE.test(c.chord)||(typeof isValidChord==='function'&&isValidChord(c.chord))))throw Error('Ungültiger Akkord');
   return {id:rcId(c.id),chord:c.chord,charIndex:Math.max(0,Math.min(100000,Math.floor(Number(c.charIndex)||0)))};
 }
 async function rcSanitizeSong(s){
@@ -26,32 +26,31 @@ async function rcSanitizeSong(s){
   if(rcSafeId(s.folderId))result.folderId=s.folderId;
   if(typeof s.favorite==='boolean')result.favorite=s.favorite;
   if(typeof s.meter==='string'&&/^\d{1,2}\/\d{1,2}$/.test(s.meter))result.meter=s.meter;
-  for(const key of ['lineBars','scrollSpeed'])if(Number.isFinite(s[key])&&s[key]>0)result[key]=s[key];
+  for(const key of ['lineBars','scrollSpeed','chordSec'])if(Number.isFinite(s[key])&&s[key]>0)result[key]=s[key];
+  if(['beat','half','1','2','4'].includes(s.chordEvery))result.chordEvery=s.chordEvery;
   if(Array.isArray(s.customGrips))result.customGrips=s.customGrips.filter(validGrip).map(rcGrip);
-  if(s.image){const img=await normalizeImportedImage(s.image);if(img)result.image=img;}
+  if(typeof s.image==='string'&&s.image.length<=1100000&&/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.image))result.image=s.image;
   return result;
 }
 function rcGrip(g){return g.kind==='piano'?{kind:'piano',name:g.name,color:g.color,notes:[...g.notes]}:{name:g.name,color:g.color,frets:[...g.frets],capo:g.capo||0,...(g.barre?{barre:{fret:g.barre.fret,from:g.barre.from,to:g.barre.to}}:{})};}
-function rcDb(){
-  return new Promise((resolve,reject)=>{
-    const req=indexedDB.open(RC_DB,1);
-    req.onupgradeneeded=()=>req.result.createObjectStore('recordings',{keyPath:'id'});
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Speicher blockiert. Andere App-Fenster schließen.'));
-  });
-}
 async function rcMediaTx(mode,op){
-  const db=await rcDb();
-  try{return await new Promise((resolve,reject)=>{
-    const tx=db.transaction('recordings',mode);
-    let req;
-    tx.oncomplete=()=>resolve(req?.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Speicherfehler'));
-    try{req=op(tx.objectStore('recordings'));}catch(e){tx.abort();reject(e);}
-  });}finally{db.close();}
+ const db=await rcDb();
+ if(mode==='readwrite'){if(rcFallback)throw Error('Aufnahmen im Notfallmodus nicht veränderbar');await rcFlush();if(rcLocked)throw Error('Speicher beschäftigt');rcLocked=true;}
+ try{return await new Promise((resolve,reject)=>{
+  const write=mode==='readwrite',tx=db.transaction(write?['library','recordings']:['recordings'],mode);let req,revision,reason;
+  tx.oncomplete=()=>{if(write)rcRevision=revision;resolve(req?.result);};
+  tx.onabort=tx.onerror=()=>reject(reason||tx.error||Error('Speicherfehler'));
+  const run=()=>{try{req=op(tx.objectStore('recordings'));}catch(e){reason=e;tx.abort();}};
+  if(!write){run();return;}
+  const lib=tx.objectStore('library'),get=lib.get('state');
+  get.onsuccess=()=>{const state=get.result;if(state?.revision!==rcRevision){reason=Error('Bibliothek wurde in einem anderen Fenster geändert');tx.abort();return;}
+   revision=rcRevision+1;lib.put({...state,revision});run();};
+ });}finally{if(mode==='readwrite')rcLocked=false;}
 }
 const rcAllRecordings=()=>rcMediaTx('readonly',s=>s.getAll());
 async function rcSaveRecording(blob,meta={}){
-  if(!(blob instanceof Blob)||!blob.size||blob.size>RC_LIMIT)throw Error('Aufnahme zu groß oder leer');
-  await rcMediaTx('readwrite',s=>s.put({id:uid(),createdAt:new Date().toISOString(),blob,meta}));
+ if(!(blob instanceof Blob)||!blob.size||blob.size>RC_LIMIT)throw Error('Aufnahme zu groß oder leer');
+ await rcMediaTx('readwrite',s=>s.put({id:uid(),createdAt:new Date().toISOString(),blob,meta}));
 }
 let rcAudioUrl='';
 function rcShowAudio(blob){
@@ -82,30 +81,10 @@ async function rcRenderRecordings(){
 function rcDownload(blob,name){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function rcSnapshot(){
-  const result={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(RC_PREFIX))result[k]=localStorage.getItem(k);}return result;
-}
-async function requestDurableStorage(){
-  try{const p=await navigator.storage?.persist?.();toast(p?'Dauerhafter Speicher bestätigt. Backups bleiben wichtig.':'Browser garantiert keinen dauerhaften Speicher. Bitte Backups erstellen.');}catch{toast('Dauerhafter Speicher nicht verfügbar.');}
-}
-function rcBlobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
-async function rcExportBackup(){
-  if(document.body.dataset.view==='songView'&&flushText()===false)throw Error('Änderungen nicht gespeichert');
-  const data={type:'rubichord-backup',version:1,exportedAt:new Date().toISOString(),settings:rcSnapshot(),recordings:[]};
-  const items=await rcAllRecordings();
-  if(items.reduce((sum,r)=>sum+r.blob.size,0)>RC_LIMIT)throw Error('Aufnahmen zu groß für ein gemeinsames Backup. Bitte einzeln exportieren.');
-  for(const r of items)data.recordings.push({id:r.id,createdAt:r.createdAt,meta:r.meta,mime:r.blob.type,base64:await rcBlobData(r.blob)});
-  const name='rubichord-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const file=new File([blob],name,{type:'application/json'});
-  if(navigator.canShare?.({files:[file]})&&navigator.share){
-    try{await navigator.share({files:[file]});toast('Backup bereitgestellt');return;}catch(e){if(e.name==='AbortError')return;}
-  }
-  rcDownload(blob,name);toast('Backup-Datei bereitgestellt');
-}
 async function rcValidateBackup(data){
-  if(data.version!==1||!data.settings||!Array.isArray(data.recordings))throw Error('Unbekanntes Backupformat');
+  if(![1,2].includes(data.version)||!data.settings||typeof data.settings!=='object'||!Array.isArray(data.recordings))throw Error('Unbekanntes Backupformat');
   const src=data.settings, next={};
+ if(Array.isArray(src)||typeof src[STORAGE_KEY]!=='string')throw Error('Songliste im Backup fehlt');
   const parse=(key,defaultValue)=>src[key]===undefined?defaultValue:JSON.parse(src[key]);
   const ss=parse(STORAGE_KEY,[]);if(!Array.isArray(ss))throw Error('Songliste ungültig');
   const cleaned=await Promise.all(ss.map(rcSanitizeSong));
@@ -117,7 +96,7 @@ async function rcValidateBackup(data){
   const cc=parse('rubichord_chordColors',{}),colors={...DEFAULT_CHORD_COLORS};
   for(const k of Object.keys(colors))if(/^#[0-9a-f]{6}$/i.test(cc?.[k]))colors[k]=cc[k];
   next.rubichord_chordColors=JSON.stringify(colors);
-  const simple=[VIEW_KEY,COVER_KEY,LAST_SONG_KEY,CHORD_GRAYSCALE_KEY,FONT_KEY,CP_AUTO_KEY,DIAGRAM_KIND_KEY,JAM_DUR_KEY,JAM_DUR_MODE_KEY,'rubichord_darkmode','rubichord_instrument','rubichord_player_sound','rubichord_player_view','rubichord_player_diagram','rubichord_edit_grip','rubichord_edit_palette','rubichord_chord_kind','rubichord_grip_key','rubichord_jr_minChordDuration'];
+  const simple=[VIEW_KEY,COVER_KEY,LAST_SONG_KEY,CHORD_GRAYSCALE_KEY,FONT_KEY,CP_AUTO_KEY,DIAGRAM_KIND_KEY,JAM_DUR_KEY,JAM_DUR_MODE_KEY,'rubichord_darkmode','rubichord_instrument','rubichord_player_sound','rubichord_player_view','rubichord_player_diagram','rubichord_edit_grip','rubichord_edit_palette','rubichord_chord_kind','rubichord_grip_key','rubichord_jr_minChordDuration','rubichord_backup_reminder_days','rubichord_backup_last'];
   for(const k of simple)if(typeof src[k]==='string'&&src[k].length<200)next[k]=src[k];
   for(const k of [HISTORY_KEY,KNOWN_KEY,RECENT_KEY,FOLDER_STATE_KEY,'rubichord_jr_recordings']){
     if(typeof src[k]==='string'&&src[k].length<1500000){const value=JSON.parse(src[k]);if(value&&typeof value==='object')next[k]=JSON.stringify(value);}
@@ -131,18 +110,123 @@ async function rcValidateBackup(data){
     if(!r||!rcSafeId(r.id)||ids.has(r.id)||typeof r.base64!=='string'||!/^audio\/[a-z0-9.+-]+(?:;[^<>]*)?$/i.test(r.mime))throw Error('Ungültige Aufnahme');
     ids.add(r.id);total+=r.base64.length;if(total>RC_LIMIT*1.4)throw Error('Backup zu groß');
     const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));
-    recordings.push({id:r.id,createdAt:Number.isFinite(Date.parse(r.createdAt))?new Date(r.createdAt).toISOString():new Date().toISOString(),blob:new Blob([bytes],{type:r.mime}),meta:{}});
+    recordings.push({id:r.id,createdAt:Number.isFinite(Date.parse(r.createdAt))?new Date(r.createdAt).toISOString():new Date().toISOString(),blob:new Blob([bytes],{type:r.mime}),meta:rcRecordingMeta(r.meta)});
   }
-  return {next,recordings,count:cleaned.length};
+  return {next,recordings,count:cleaned.length,includesAudio:data.version===1?true:data.includesAudio!==false};
 }
-function rcWriteSnapshot(values){for(const k of Object.keys(rcSnapshot()))localStorage.removeItem(k);for(const [k,v] of Object.entries(values))localStorage.setItem(k,v);}
+function rcRecordingMeta(meta){
+ const out={};if(!meta||typeof meta!=='object')return out;
+ if(typeof meta.key==='string')out.key=meta.key.slice(0,40);
+ if(Number.isFinite(meta.bpm))out.bpm=meta.bpm;
+ if(Array.isArray(meta.chordEvents))out.chordEvents=meta.chordEvents.slice(0,100000).filter(e=>e&&typeof e==='object').map(e=>Object.fromEntries(Object.entries(e).filter(([k,v])=>k!=='__proto__'&&k!=='constructor'&&(typeof v==='string'&&v.length<100||typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean'))));
+ return out;
+}
+const rcFormatSize=n=>n<1024?' '+n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const RC_LAST='rubichord_backup_last',RC_REMINDER='rubichord_backup_reminder_days';
+let rcPrepared=null,rcStaged=null,rcRestoreBusy=false,rcPreparing=false;
+function openStorageView(){setView('storageView');setHeader('Speicher & Backup',true);setActiveNav('navPrefs');rcRefreshStorage();}
+async function rcRefreshStorage(){
+ const el=id=>document.getElementById(id);
+ rcPaintState();
+ el('rcReminder').value=rcStore.getItem(RC_REMINDER)||'7';
+ if(rcFallback)el('rcIncludeAudio').checked=false;
+ let last;try{last=JSON.parse(rcStore.getItem(RC_LAST)||'null');}catch{}
+ el('rcLastBackup').textContent=last&&Number.isFinite(Date.parse(last.at))?'Letzter Export: '+new Date(last.at).toLocaleString('de-DE'):'Noch kein Backup erstellt';
+ el('rcBackupInfo').textContent=last?.confirmed?'Datei geschrieben.':'Datei außerhalb der App sichern; der Ablageort wird nicht überprüft.';
+ try{const recordings=await rcAllRecordings();el('rcLibraryCount').textContent=songs.length+' Songs · '+recordings.length+' Aufnahmen';el('rcLibrarySize').textContent='Bibliothek und Einstellungen '+rcFormatSize(rcStoredBytes)+' · Audio '+rcFormatSize(recordings.reduce((n,r)=>n+r.blob.size,0));}catch(e){el('rcLibraryCount').textContent='Aufnahmespeicher nicht verfügbar.';}
+ try{const e=await navigator.storage?.estimate?.();el('rcQuotaWrap').hidden=!e?.quota;if(e?.quota){el('rcQuotaBar').style.width=Math.min(100,100*e.usage/e.quota)+'%';el('rcQuotaText').textContent='Browser-Speicher inklusive App-Cache: '+rcFormatSize(e.usage)+' / '+rcFormatSize(e.quota);}}catch{}
+ try{const p=await navigator.storage?.persisted?.();el('rcPersistence').textContent=p===true?'Dauerhafter Browserspeicher bestätigt. Externe Backups bleiben wichtig.':p===false?'Browser kann lokale Daten entfernen. Bitte regelmäßig sichern.':'Speicherschutz auf diesem Gerät nicht überprüfbar.';}catch{}
+ rcRenderRecordings();
+ const recovery=document.getElementById('rcRecovery');recovery.hidden=!rcFallback&&!rcRecoveryCopies().length;
+ const list=document.getElementById('rcRecoveryList');list.replaceChildren();
+ for(const copy of rcRecoveryCopies()){
+  const b=document.createElement('button');b.className='btn quiet';b.textContent='Arbeitskopie sichern · '+new Date(copy.at).toLocaleString('de-DE');
+  b.onclick=()=>rcDownload(new Blob([JSON.stringify({type:'rubichord-backup',version:2,includesAudio:false,settings:copy.values,recordings:[]})],{type:'application/json'}),'RubiChord-Arbeitskopie-'+copy.at.replace(/[:.]/g,'-')+'.rubichord');list.append(b);
+ }
+}
+async function rcResumeMain(){
+ try{
+  const state=await rcReadState();if(!state?.migrationVerified)throw Error('Hauptbibliothek noch nicht vollständig migriert.');
+  if(!confirm('Zur Hauptbibliothek wechseln? Sichere deine Notfalländerungen zuerst extern. Arbeitskopien bleiben erhalten.'))return;
+  if(rcFallback&&!rcFallbackPersisted){rcPersistFallback();if(!rcFallbackPersisted){alert('Arbeitskopie nicht lokal gesichert. Bitte zuerst extern exportieren.');return;}}
+  window.sessionStorage.setItem('rubichord_resume_main','1');location.reload();
+ }catch(e){alert('Hauptbibliothek nicht verfügbar: '+e.message);}
+}
+async function requestDurableStorage(){try{const p=await navigator.storage?.persist?.();toast(p?'Dauerhafter Speicher bestätigt.':'Kein dauerhafter Speicherschutz bestätigt. Bitte Backups erstellen.');}catch{toast('Speicherschutz nicht verfügbar.');}rcRefreshStorage();}
+function rcSetReminder(v){if(['0','7','14','30'].includes(v))rcStore.setItem(RC_REMINDER,v);}
+function rcCheckReminder(){try{const days=Number(rcStore.getItem(RC_REMINDER)??7);const last=JSON.parse(rcStore.getItem(RC_LAST)||'null');if(days>0&&songs.length&&(!last||Date.now()-Date.parse(last.at)>days*86400000))setTimeout(()=>toast('Tipp: Bibliothek unter Einstellungen → Speicher & Backup sichern.'),1200);}catch{}}
+function rcBlobData(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
+async function rcMakeBackup(includeAudio,emergency=false){
+ if(!emergency)await rcFlush();
+ const revision=rcRevision,settings=rcSnapshot();
+ if(emergency&&typeof songs!=='undefined')settings[STORAGE_KEY]=JSON.stringify(songs);
+ const data={type:'rubichord-backup',version:2,exportedAt:new Date().toISOString(),includesAudio:includeAudio,settings,recordings:[]};
+ if(includeAudio){
+  const items=await rcAllRecordings();
+  if(items.reduce((sum,r)=>sum+r.blob.size,0)>RC_LIMIT)throw Error('Audio über 120 MB. Bitte Aufnahmen separat sichern oder Audio abwählen.');
+  for(const r of items)data.recordings.push({id:r.id,createdAt:r.createdAt,meta:rcRecordingMeta(r.meta),mime:r.blob.type,base64:await rcBlobData(r.blob)});
+ }
+ if(!emergency){const state=await rcReadState();if(state?.revision!==revision||rcRevision!==revision||rcPending)throw Error('Bibliothek wurde während der Sicherung geändert. Bitte nochmals vorbereiten.');}
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+ if(blob.size>RC_FILE_LIMIT)throw Error('Backup über 180 MB. Audio separat sichern.');
+ return new File([blob],'RubiChord-'+(emergency?'Notfall-':'Backup-')+new Date().toISOString().replace(/[:.]/g,'-')+'.rubichord',{type:'application/json'});
+}
+async function rcExportBackup(){
+ if(rcPreparing)return;rcPreparing=true;rcPrepared=null;document.getElementById('rcExportActions').hidden=true;const btn=document.getElementById('rcPrepareBtn');btn.disabled=true;btn.textContent='Backup wird vorbereitet …';
+ try{
+  if(document.body.dataset.view==='songView'&&flushText()===false)throw Error('Änderungen nicht gespeichert');
+  rcPrepared=await rcMakeBackup(document.getElementById('rcIncludeAudio').checked,rcFallback);
+  document.getElementById('rcExportFileInfo').textContent=rcPrepared.name+' · '+rcFormatSize(rcPrepared.size);
+  document.getElementById('rcSaveFile').hidden=typeof window.showSaveFilePicker!=='function';
+  document.getElementById('rcShareFile').hidden=!navigator.share||!navigator.canShare?.({files:[rcPrepared]});
+  document.getElementById('rcExportActions').hidden=false;
+ }finally{rcPreparing=false;btn.disabled=false;btn.textContent='Jetzt Backup erstellen';}
+}
+async function rcMarkExport(confirmed){try{if(rcFallback)return;rcStore.setItem(RC_LAST,JSON.stringify({at:new Date().toISOString(),confirmed}));await rcFlush();}catch{}rcRefreshStorage();}
+async function rcSavePrepared(){if(!rcPrepared)return;try{const handle=await window.showSaveFilePicker({suggestedName:rcPrepared.name,types:[{description:'RubiChord Backup',accept:{'application/json':['.rubichord']}}]});const writer=await handle.createWritable();await writer.write(rcPrepared);await writer.close();toast('Backup-Datei gespeichert');await rcMarkExport(true);}catch(e){if(e.name!=='AbortError')toast('Datei nicht gespeichert. Teilen oder Download versuchen.');}}
+async function rcSharePrepared(){if(!rcPrepared)return;try{await navigator.share({files:[rcPrepared],title:'RubiChord Backup'});toast('Backup an die gewählte App übergeben');await rcMarkExport(false);}catch(e){if(e.name!=='AbortError')toast('Teilen fehlgeschlagen. Download verwenden.');}}
+function rcDownloadPrepared(){if(!rcPrepared)return;rcDownload(rcPrepared,rcPrepared.name);toast('Download gestartet – gespeicherte Datei prüfen.');rcMarkExport(false);}
+async function rcEmergencyExport(){try{const f=await rcMakeBackup(true,true);rcDownload(f,f.name);}catch(e){try{const f=await rcMakeBackup(false,true);rcDownload(f,f.name);alert('Notfallbackup ohne Audio erstellt. Aufnahmen separat sichern.');}catch(err){alert('Notfallbackup nicht möglich: '+err.message);}}}
+async function rcSelectBackup(event){const f=event.target.files?.[0];event.target.value='';if(!f)return;try{if(f.size>RC_FILE_LIMIT)throw Error('Datei größer als 180 MB');await rcRestoreBackup(JSON.parse(await f.text()));}catch(e){alert('Backup nicht geöffnet: '+e.message);}}
 async function rcRestoreBackup(data){
-  const {next,recordings,count}=await rcValidateBackup(data);
-  if(!confirm('Backup mit '+count+' Songs und '+recordings.length+' Aufnahmen wiederherstellen? Der aktuelle RubiChord-Datenbestand wird ersetzt.'))return;
-  const previous=rcSnapshot();
-  try{
-    rcWriteSnapshot(next);
-    await rcMediaTx('readwrite',s=>{s.clear();for(const r of recordings)s.put(r);});
-  }catch(e){rcWriteSnapshot(previous);throw e;}
-  location.reload();
+ if(data.type!=='rubichord-backup')throw Error('Keine RubiChord-Backupdatei');
+ rcStaged=await rcValidateBackup(data);
+ document.querySelector('input[name="rcRestoreMode"][value="merge"]').checked=true;
+ document.getElementById('rcDuplicateMode').value='keep';document.getElementById('rcRestoreStatus').textContent='';
+ document.getElementById('rcRestoreSummary').textContent=rcStaged.count+' Songs · '+rcStaged.recordings.length+' Aufnahmen'+(!rcStaged.includesAudio?' (Audio nicht enthalten; vorhandene Aufnahmen bleiben erhalten)':'');
+ document.getElementById('rcRestoreModal').classList.add('visible');
+}
+function rcCancelRestore(){if(rcRestoreBusy)return;rcStaged=null;document.getElementById('rcRestoreModal').classList.remove('visible');}
+function rcMergeLibrary(current,staged,media,strategy){
+ const result={...current},read=(obj,key)=>JSON.parse(obj[key]||'[]');
+ const ss=read(current,STORAGE_KEY),ff=read(current,FOLDERS_KEY),gg=read(current,GRIP_STORAGE),folderMap=new Map();
+ for(const f of read(staged.next,FOLDERS_KEY)){
+  const old=ff.find(x=>x.id===f.id);if(!old){ff.push(f);folderMap.set(f.id,f.id);}
+  else if(old.name===f.name)folderMap.set(f.id,f.id);
+  else{const id=uid();ff.push({...f,id});folderMap.set(f.id,id);}
+ }
+ for(const s of read(staged.next,STORAGE_KEY)){
+  if(s.folderId&&folderMap.has(s.folderId))s.folderId=folderMap.get(s.folderId);
+  const i=ss.findIndex(x=>x.id===s.id);
+  if(i<0)ss.push(s);else if(strategy==='replace')ss[i]=s;else if(strategy==='copy')ss.push({...s,id:uid(),title:s.title+' (Kopie)'});
+ }
+ for(const g of read(staged.next,GRIP_STORAGE))if(!gg.some(x=>x.name===g.name&&(x.kind||'guitar')===(g.kind||'guitar')))gg.push(g);
+ result[STORAGE_KEY]=JSON.stringify(ss);result[FOLDERS_KEY]=JSON.stringify(ff);result[GRIP_STORAGE]=JSON.stringify(gg);
+ const recordings=[...media];for(const r of staged.recordings){const i=recordings.findIndex(x=>x.id===r.id);if(i<0)recordings.push(r);else if(strategy==='replace')recordings[i]=r;else if(strategy==='copy')recordings.push({...r,id:uid()});}
+ return {values:result,recordings};
+}
+async function rcApplyRestore(){
+ if(!rcStaged||rcRestoreBusy)return;if(rcFallback){document.getElementById('rcRestoreStatus').textContent='Im Notfallmodus keine Wiederherstellung. Zuerst Arbeitskopie sichern und Hauptbibliothek öffnen.';return;}const mode=document.querySelector('input[name="rcRestoreMode"]:checked').value,strategy=document.getElementById('rcDuplicateMode').value;
+ if(mode==='replace'&&!confirm('Aktuelle Bibliothek und Einstellungen ersetzen? Sichere sie vorher in einer eigenen Backup-Datei.'))return;
+ rcRestoreBusy=true;let ownsLock=false;const status=document.getElementById('rcRestoreStatus'),apply=document.getElementById('rcRestoreApply'),cancel=document.getElementById('rcRestoreCancel');
+ apply.disabled=cancel.disabled=true;status.textContent='Daten werden geprüft und gespeichert …';
+ try{
+  await rcFlush();if(rcLocked)throw Error('Speicher beschäftigt');rcLocked=true;ownsLock=true;
+  const media=await rcAllRecordings();
+  const next=mode==='merge'?rcMergeLibrary(rcSnapshot(),rcStaged,media,strategy):{values:rcStaged.next,recordings:rcStaged.includesAudio?rcStaged.recordings:media};
+  rcRevision=await rcWriteState(next.values,rcRevision,next.recordings);rcValues=rcOwnValues(next.values);
+  try{sessionStorage.removeItem(SONG_EDIT_STORAGE);}catch{}
+  rcStaged=null;location.reload();
+ }catch(e){status.textContent='Nicht wiederhergestellt – bisherige Daten unverändert: '+e.message;}
+ finally{if(ownsLock)rcLocked=false;rcRestoreBusy=false;apply.disabled=cancel.disabled=false;}
 }

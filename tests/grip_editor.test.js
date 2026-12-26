@@ -6,7 +6,7 @@ const fields=new Map(),storage=new Map(),played=[],messages=[];
 const field=id=>{if(!fields.has(id))fields.set(id,{value:'',checked:true,style:{},setAttribute(){},scrollIntoView(){}});return fields.get(id);};
 field('gripInstrument').value='guitar';field('gripKeyFilter').checked=false;
 const ctx={byId:field,document:{body:{dataset:{view:'viewChords'}},querySelectorAll:()=>[]},
-  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},songs:[],toast:s=>messages.push(s),
+  rcStore:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},songs:[],toast:s=>messages.push(s),
   ALL_KEYS:['C','D','Bb','Am','F#m'],setView(){},setHeader(){},setActiveNav(){},preloadStudioInstrument(){},getChordColor:()=> '#112233',colorStyle:c=>'background:'+c,chordBg:()=>'',esc:s=>s,
   isValidChord:s=>/^[A-G](m|7)?$/.test(s),stopStudioChannel(){},playStudioNotes:(n,i)=>played.push({n:Array.from(n),i}),confirm:()=>true};
 vm.createContext(ctx);

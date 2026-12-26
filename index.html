@@ -1107,9 +1107,16 @@ button.ed-grip { position: relative; }
 #gripGuitarControls[hidden],#gripPianoControls[hidden],#gripCapoLabel[hidden],.piano-preview[hidden]{display:none!important}
 #chordDiagram:has(.piano-keyboard){width:100%;display:block}
 .piano-preview{margin:8px 0}.piano-preview.compact .piano-keyboard{height:64px}
+
+.rc-box{display:grid;gap:12px;padding:14px}.rc-box p{margin:0}.rc-box small{color:var(--ink-2)}.rc-box select,#rcDuplicateMode{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+.rc-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-status-row span{font-size:12px;color:#27ae60}.rc-status-row span[data-state="error"]{color:var(--accent)}.rc-status-row span[data-state="busy"]{color:var(--ink-2)}
+.rc-meter{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}.rc-meter span{display:block;height:100%;background:#238a86;width:0%}.rc-check{display:flex;align-items:center;gap:10px}.rc-check input{width:20px;height:20px;flex:none;accent-color:var(--accent-fill)}
+.rc-boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px}.rc-boot .rc-box{max-width:440px}.rc-warning{position:fixed;top:calc(var(--sat) + 52px);left:0;right:0;z-index:9900;padding:10px;background:var(--surface);border:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:8px}.rc-warning span{flex-basis:100%}.rc-boot[hidden],.rc-warning[hidden],#rcExportActions[hidden],#rcQuotaWrap[hidden]{display:none!important}
 </style>
 </head>
 <body data-view="listView">
+<div id="rcBoot" class="rc-boot" role="status"><div class="rc-box"><h2>RubiChord</h2><p id="rcBootStatus">Musikbibliothek wird geöffnet …</p><button id="rcBootRetry" class="btn" onclick="location.reload()" hidden>Erneut versuchen</button><button id="rcBootExport" class="btn quiet" onclick="rcExportLegacy()" hidden>Notfall-Export ohne Audio</button></div></div>
+<div id="rcStorageWarning" class="rc-warning" role="alert" hidden><span id="rcStorageWarningText"></span><button class="btn quiet" onclick="rcRetrySave()">Arbeitskopie sichern</button><button class="btn quiet" onclick="rcEmergencyExport()">Notfall-Backup</button></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -1420,14 +1427,10 @@ button.ed-grip { position: relative; }
   <div class="prefs-card">
     <button class="row-btn" id="pedalPrefsBtn" onclick="openPedalSetup()"><svg class="i"><use href="#i-play"/></svg><span>Pedal &amp; Fernbedienung<small>Pedal, Looper oder Keyboard-Taste für „Weiter“ anlernen</small></span></button>
   </div>
-  <h2 class="prefs-section-title">Sicherung</h2>
+  <h2 class="prefs-section-title">Daten</h2>
   <div class="prefs-card">
-    <button class="row-btn" onclick="exportAllSongs()"><svg class="i"><use href="#i-export"/></svg><span>Backup speichern<small>Songs, Bilder, Griffe, Einstellungen und Aufnahmen sichern</small></span></button>
-    <button class="row-btn" onclick="showImportModal()"><svg class="i"><use href="#i-import"/></svg><span>Importieren<small>Text, Song-Datei oder Backup laden</small></span></button>
+    <button class="row-btn" onclick="openStorageView()"><svg class="i"><use href="#i-export"/></svg><span>Speicher &amp; Backup<small>Bibliothek, Aufnahmen und Datensicherung</small></span></button>
   </div>
-  <p class="rv-hint">Deine Daten bleiben auf diesem Gerät. Löschen von Browserdaten oder Deinstallation kann sie entfernen. Sichere regelmäßig eine Datei an einem Ort deiner Wahl.</p>
-  <button class="row-btn" onclick="requestDurableStorage()">Dauerhaften Speicher anfragen</button>
-  <h2 class="prefs-section-title">Aufnahmen</h2><div class="prefs-card" id="rcRecordingList"></div>
   <h2 class="prefs-section-title">Akkord-Farben</h2>
   <div class="prefs-card">
     <div class="chord-mono-settings"><label class="switch"><input type="checkbox" role="switch" id="chordGrayscaleToggle" onchange="setChordGrayscale(this.checked)">Akkorde in Grautönen</label><small>Die eingestellten Farben bleiben erhalten.</small></div>
@@ -1436,12 +1439,54 @@ button.ed-grip { position: relative; }
   </div>
   <h2 class="prefs-section-title">&Uuml;ber die App</h2>
   <div class="credits">
-    <p>RubiChord · 0.2.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
+    <p>RubiChord · 0.3.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
     <p>Importiere ausschließlich Inhalte, für deren Nutzung du berechtigt bist. Inhalte bleiben auf deinem Gerät. Keine Konten oder Cloud.</p>
     <p>Instrumentaufnahmen: <a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">Quellen und Lizenz</a> (CC BY 3.0). E-Piano und Ambient-Synth werden modelliert.</p>
     <p><a href="LEGAL.md">Datenschutz, Impressum und Nutzungsbedingungen – Entwurf</a></p>
   </div>
 </main>
+
+<main class="view" id="storageView">
+  <h2 class="prefs-section-title">Lokaler Speicher</h2>
+  <div class="prefs-card rc-box">
+    <div class="rc-status-row"><strong>Meine Musikbibliothek</strong><span id="rcSaveStatus" role="status">Lokal gespeichert</span></div>
+    <p id="rcLibraryCount">Bibliothek wird geprüft …</p>
+    <p id="rcLibrarySize" class="rv-hint"></p>
+    <div id="rcQuotaWrap" hidden><div class="rc-meter"><span id="rcQuotaBar"></span></div><small id="rcQuotaText"></small></div>
+    <p id="rcPersistence" class="rv-hint">Daten bleiben auf diesem Gerät.</p>
+    <button class="btn quiet" onclick="requestDurableStorage()">Dauerhaften Speicher anfragen</button>
+  </div>
+  <h2 class="prefs-section-title">Datensicherung</h2>
+  <div class="prefs-card rc-box">
+    <strong id="rcLastBackup">Noch kein Backup erstellt</strong><small id="rcBackupInfo">Sichere eine Datei außerhalb der App.</small>
+    <button class="btn" id="rcPrepareBtn" onclick="exportAllSongs()">Jetzt Backup erstellen</button>
+    <label class="row-btn rc-check"><input id="rcIncludeAudio" type="checkbox" checked><span>Audioaufnahmen einschließen</span></label>
+    <div id="rcExportActions" class="rc-box" hidden>
+      <p id="rcExportFileInfo"></p>
+      <button class="btn" id="rcSaveFile" onclick="rcSavePrepared()">Speicherort auswählen</button>
+      <button class="btn quiet" id="rcShareFile" onclick="rcSharePrepared()">Teilen / Dateien-App</button>
+      <button class="btn quiet" onclick="rcDownloadPrepared()">Datei herunterladen</button>
+    </div>
+    <label class="row-btn"><svg class="i"><use href="#i-import"/></svg><span>Backup wiederherstellen<small>Bibliothek ersetzen oder zusammenführen</small></span><input type="file" accept=".rubichord,.json,application/json" onchange="rcSelectBackup(event)"></label>
+  </div>
+  <h2 class="prefs-section-title">Backup-Erinnerung</h2>
+  <div class="prefs-card rc-box"><label for="rcReminder">Erinnern, wenn seit der letzten Dateisicherung</label>
+    <select id="rcReminder" onchange="rcSetReminder(this.value)"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">Nie</option></select>
+    <small>Erinnerung erscheint beim Öffnen der App, nicht im Hintergrund.</small>
+  </div>
+  <div class="prefs-card rc-box" id="rcRecovery" hidden><strong>Notfall-Arbeitskopien</strong><small>Lokale Altbestände bleiben unverändert. Sichere Notfalländerungen als Datei; du kannst sie anschließend bewusst in die Hauptbibliothek importieren.</small><div class="rc-box" id="rcRecoveryList"></div><button class="btn quiet" onclick="rcResumeMain()">Hauptbibliothek öffnen</button></div>
+  <h2 class="prefs-section-title">Aufnahmen</h2><div class="prefs-card" id="rcRecordingList"></div>
+  <p class="rv-hint">Keine RubiChord-Cloud. Wähle im systemeigenen Dialog einen Speicherort (z. B. Geräteordner, iCloud Drive oder einen eigenen Cloudanbieter). Browserdaten können gelöscht werden; externe Backups bleiben wichtig.</p>
+</main>
+<div class="modal-overlay" id="rcRestoreModal"><div class="modal-box">
+  <h3>Backup wiederherstellen</h3><p id="rcRestoreSummary"></p>
+  <label class="rc-check"><input type="radio" name="rcRestoreMode" value="merge" checked> Bibliotheken zusammenführen</label>
+  <label class="rc-check"><input type="radio" name="rcRestoreMode" value="replace"> Bestehende Bibliothek ersetzen</label>
+  <label for="rcDuplicateMode">Bei gleichen Song-IDs (beim Zusammenführen)</label>
+  <select id="rcDuplicateMode"><option value="keep">Vorhandene behalten</option><option value="copy">Als Kopie hinzufügen</option><option value="replace">Durch Backup-Version ersetzen</option></select>
+  <p class="rv-hint">Beim Zusammenführen bleiben die aktuellen Geräteeinstellungen erhalten. Beim Ersetzen werden auch Einstellungen und enthaltene Aufnahmen ersetzt.</p>
+  <p id="rcRestoreStatus" role="status"></p><div class="modal-actions"><button class="btn-primary" id="rcRestoreApply" onclick="rcApplyRestore()">Wiederherstellen</button><button class="btn-cancel" id="rcRestoreCancel" onclick="rcCancelRestore()">Abbrechen</button></div>
+</div></div>
 
 <main class="view" id="viewChords">
   <div class="grip-top"><h2>Akkordbibliothek</h2><button class="btn primary" id="gripNewBtn" onclick="gripNew()">+ Neuer Griff</button></div>
@@ -1526,7 +1571,7 @@ button.ed-grip { position: relative; }
     <div class="import-options">
       <button class="row-btn" onclick="showPasteModal()"><svg class="i"><use href="#i-paste"/></svg><span>Text einf&uuml;gen<small>Kopierte Chords oder Liedtext, wird automatisch bereinigt</small></span></button>
       <label class="row-btn"><svg class="i"><use href="#i-file"/></svg><span>Textdatei (.txt, ChordPro)<small>Liedtext mit oder ohne Akkorde laden</small></span><input type="file" accept=".txt,.cho,.crd,.pro,.chordpro,.chopro,text/plain" onchange="importTxtFile(event)"></label>
-      <label class="row-btn"><svg class="i"><use href="#i-songs"/></svg><span>Song-Datei oder Backup (.json)<small>Gespeicherte Songs mit Akkorden laden</small></span><input type="file" accept=".json" onchange="importChordJson(event)"></label>
+      <label class="row-btn"><svg class="i"><use href="#i-songs"/></svg><span>Song-Datei oder Backup<small>Gespeicherte Songs mit Akkorden laden</small></span><input type="file" accept=".json,.rubichord,.rubisong" onchange="importChordJson(event)"></label>
     </div>
     <div class="modal-actions"><button class="btn-cancel" onclick="closeImportModal()">Abbrechen</button></div>
   </div>
@@ -1616,8 +1661,9 @@ button.ed-grip { position: relative; }
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printSheet"></div>
 
-<script src="storage.js"></script>
-<script>
+<script src="library-store.js?v=3"></script>
+<script src="storage.js?v=3"></script>
+<script id="rcAppSource" type="text/plain">
 // ===============================================
 // DATA
 // ===============================================
@@ -1638,16 +1684,16 @@ let editingFolderId = null;
 let movingSongId = null;
 
 function loadFolders() {
-  try { folders = JSON.parse(localStorage.getItem(FOLDERS_KEY)) || []; } catch { folders = []; }
+  try { folders = JSON.parse(rcStore.getItem(FOLDERS_KEY)) || []; } catch { folders = []; }
 }
-function saveFolders() { localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders)); }
+function saveFolders() { rcStore.setItem(FOLDERS_KEY, JSON.stringify(folders)); }
 function getFolderState() {
-  try { return JSON.parse(localStorage.getItem(FOLDER_STATE_KEY)) || {}; } catch { return {}; }
+  try { return JSON.parse(rcStore.getItem(FOLDER_STATE_KEY)) || {}; } catch { return {}; }
 }
 function setFolderState(id, collapsed) {
   const state = getFolderState();
   state[id] = collapsed;
-  localStorage.setItem(FOLDER_STATE_KEY, JSON.stringify(state));
+  rcStore.setItem(FOLDER_STATE_KEY, JSON.stringify(state));
 }
 
 function createFolder() {
@@ -1732,9 +1778,9 @@ function moveSongToFolder(folderId) {
 let chordHistory = []; // array of { chord, count, lastUsed }
 
 function loadChordHistory() {
-  try { chordHistory = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { chordHistory = []; }
+  try { chordHistory = JSON.parse(rcStore.getItem(HISTORY_KEY)) || []; } catch { chordHistory = []; }
 }
-function saveChordHistory() { localStorage.setItem(HISTORY_KEY, JSON.stringify(chordHistory)); }
+function saveChordHistory() { rcStore.setItem(HISTORY_KEY, JSON.stringify(chordHistory)); }
 
 function recordChordUsage(chord) {
   const entry = chordHistory.find(h => h.chord === chord);
@@ -1781,10 +1827,10 @@ const DEFAULT_CHORD_COLORS = {
 };
 const COLOR_SWATCHES = ['#c0392b','#e67e22','#d4ac0d','#27ae60','#1a8a8a','#2980b9','#8e44ad','#7f8c8d'];
 const COLOR_ROOTS = ['C','D','E','F','G','A','B','H'];
-let chordColors = JSON.parse(localStorage.getItem('rubichord_chordColors') || 'null') || {...DEFAULT_CHORD_COLORS};
+let chordColors = JSON.parse(rcStore.getItem('rubichord_chordColors') || 'null') || {...DEFAULT_CHORD_COLORS};
 
 function saveChordColors() {
-  localStorage.setItem('rubichord_chordColors', JSON.stringify(chordColors));
+  rcStore.setItem('rubichord_chordColors', JSON.stringify(chordColors));
 }
 function getChordColor(chord) {
   if (!chord) return '#565a78';
@@ -1826,11 +1872,11 @@ function applyChordGrayscale(){
 }
 function setChordGrayscale(on){
   chordGrayscale=!!on;
-  try{localStorage.setItem(CHORD_GRAYSCALE_KEY,chordGrayscale?'1':'0');}catch(_){}
+  try{rcStore.setItem(CHORD_GRAYSCALE_KEY,chordGrayscale?'1':'0');}catch(_){}
   applyChordGrayscale();
 }
 function initChordGrayscale(){
-  try{chordGrayscale=localStorage.getItem(CHORD_GRAYSCALE_KEY)==='1';}catch(_){}
+  try{chordGrayscale=rcStore.getItem(CHORD_GRAYSCALE_KEY)==='1';}catch(_){}
   applyChordGrayscale();
 }
 
@@ -1847,7 +1893,7 @@ function openPrefsSheet() {
   renderColorRows();
   setView('prefsSheet');
   setHeader('Einstellungen', true);
-  setActiveNav('navPrefs'); rcRenderRecordings();
+  setActiveNav('navPrefs');
 }
 function closePrefsSheet() { showSongList(); }
 function renderColorRows() {
@@ -2012,13 +2058,13 @@ function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 // PERSISTENCE
 // ===============================================
 function loadSongs() {
-  try { songs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { songs = []; }
+  try { songs = JSON.parse(rcStore.getItem(STORAGE_KEY)) || []; } catch { songs = []; }
   // Ensure all songs have a key (default to C)
   let changed = false;
   songs.forEach(s => { if (!s.key) { s.key = 'C'; changed = true; } });
   if (changed) saveSongs();
 }
-function saveSongs() { localStorage.setItem(STORAGE_KEY, JSON.stringify(songs)); }
+function saveSongs() { rcStore.setItem(STORAGE_KEY, JSON.stringify(songs)); }
 function getSong(id) { return songs.find(s => s.id === id); }
 
 // ===============================================
@@ -2044,13 +2090,13 @@ function setHeader(title, back, actions) {
 
 function rememberSong(id) {
   currentSongId = id;
-  localStorage.setItem(LAST_SONG_KEY, id);
+  rcStore.setItem(LAST_SONG_KEY, id);
   const recent = recentSongs();
   recent[id] = Date.now();
-  localStorage.setItem(RECENT_KEY, JSON.stringify(Object.fromEntries(Object.entries(recent).sort((a, b) => b[1] - a[1]).slice(0, 300))));
+  rcStore.setItem(RECENT_KEY, JSON.stringify(Object.fromEntries(Object.entries(recent).sort((a, b) => b[1] - a[1]).slice(0, 300))));
 }
 // Wann ein Song zuletzt offen war (nur auf diesem Geraet)
-function recentSongs() { try { return JSON.parse(localStorage.getItem('rubichord_recent')) || {}; } catch { return {}; } }
+function recentSongs() { try { return JSON.parse(rcStore.getItem('rubichord_recent')) || {}; } catch { return {}; } }
 
 function showSongList() {
   setView('listView');
@@ -2084,6 +2130,7 @@ function showSong(id) {
 }
 
 function navigateBack() {
+  if(document.body.dataset.view==='storageView'){openPrefsSheet();return;}
   if (document.body.dataset.view === 'reviewView') { reviewToText(); return; }
   if (document.body.dataset.view === 'viewChords' && gripReturn) { returnToEditor(); return; }
   if (document.body.dataset.view === 'viewJam' && jamReturnSong && getSong(jamReturnSong)) showSong(jamReturnSong);
@@ -2220,19 +2267,19 @@ if (window.visualViewport) {
 const INSTRUMENTS = { piano:'Konzertflügel', pianoWarm:'Flügel · weich', pianoBright:'Flügel · brillant', epiano:'E-Piano', guitar:'Akustikgitarre', guitarFinger:'Akustik · gezupft', guitarNylon:'Konzertgitarre · Nylon', guitarClean:'E-Gitarre · clean', guitarCrunch:'E-Gitarre · crunch', eguitar:'E-Gitarre · rau', synth:'Ambient-Synth', xylophone:'Xylophon' };
 const instrumentOptions = (kind='') => Object.keys(INSTRUMENTS).filter(k=>!kind||(kind==='guitar'?studioIsGuitar(k):studioIsPiano(k))).map(k => '<option value="' + k + '">' + INSTRUMENTS[k] + '</option>').join('');
 function syncInstrumentSelects() {
-  const v = INSTRUMENTS[localStorage.getItem('rubichord_instrument')] ? localStorage.getItem('rubichord_instrument') : 'piano';
+  const v = INSTRUMENTS[rcStore.getItem('rubichord_instrument')] ? rcStore.getItem('rubichord_instrument') : 'piano';
   document.querySelectorAll('.instrument-select').forEach(s => { if (!s.options.length) s.innerHTML = instrumentOptions(); s.value = v; });
 }
 function setInstrument(v) { if (!INSTRUMENTS[v]) return;
   // Wechsel zwischen Gitarre und Tasten: das Griffbild geht mit
   if (studioIsGuitar(v) !== studioIsGuitar(selectedStudioInstrument()) && playerDiagramKind !== 'auto') { playerDiagramKind = 'auto'; savePlayerPref(DIAGRAM_KIND_KEY, 'auto'); }
-  localStorage.setItem('rubichord_instrument', v); syncInstrumentSelects(); preloadStudioInstrument(v); if(document.body.dataset.view==='viewJam')updateJamPiano();else if(document.body.dataset.view==='viewPlay')relayoutPlayer(); }
+  rcStore.setItem('rubichord_instrument', v); syncInstrumentSelects(); preloadStudioInstrument(v); if(document.body.dataset.view==='viewJam')updateJamPiano();else if(document.body.dataset.view==='viewPlay')relayoutPlayer(); }
 
 // ===== Dark Mode =====
 function setTheme(mode) {
   const isLight = mode === 'light';
   document.body.classList.toggle('light-mode', isLight);
-  localStorage.setItem('rubichord_darkmode', mode);
+  rcStore.setItem('rubichord_darkmode', mode);
   updateDarkModeIcon();
 }
 function toggleDarkMode() { setTheme(document.body.classList.contains('light-mode') ? 'dark' : 'light'); }
@@ -2245,7 +2292,7 @@ function updateDarkModeIcon() {
 }
 
 function initDarkMode() {
-  if (localStorage.getItem('rubichord_darkmode') === 'light') document.body.classList.add('light-mode');
+  if (rcStore.getItem('rubichord_darkmode') === 'light') document.body.classList.add('light-mode');
   updateDarkModeIcon();
 }
 
@@ -2254,8 +2301,8 @@ function initDarkMode() {
 // ===============================================
 let songQuery = '';
 const VIEW_KEY = 'rubichord_catalog_wall', RECENT_KEY = 'rubichord_recent', COVER_KEY = 'rubichord_cover', KNOWN_KEY = 'rubichord_known_chords';
-let catalogView = ['az', 'artist', 'folders', 'known'].includes(localStorage.getItem(VIEW_KEY)) ? localStorage.getItem(VIEW_KEY) : 'recent';
-let coverMode = localStorage.getItem(COVER_KEY) === 'images' ? 'images' : 'chords';
+let catalogView = ['az', 'artist', 'folders', 'known'].includes(rcStore.getItem(VIEW_KEY)) ? rcStore.getItem(VIEW_KEY) : 'recent';
+let coverMode = rcStore.getItem(COVER_KEY) === 'images' ? 'images' : 'chords';
 let knownOpen = false, knownAll = false; // Akkordauswahl: beim Start eingeklappt
 
 // --- Interpreten: gleiche Namen trotz abweichender Schreibweise erkennen ---
@@ -2376,7 +2423,7 @@ function songTile(s) {
 }
 function setCoverMode(mode) {
   coverMode = mode;
-  localStorage.setItem(COVER_KEY, mode);
+  rcStore.setItem(COVER_KEY, mode);
   renderSongList();
 }
 function renderSongTileBtn() {
@@ -2521,7 +2568,7 @@ function renderWall(list) {
 // --- Vorschau neben der Uebersicht (ab 940 px Breite) ---
 let previewSong = null;
 const catalogWide = () => window.matchMedia('(min-width: 940px)').matches;
-function previewId() { return (getSong(previewSong) || getSong(localStorage.getItem(LAST_SONG_KEY)) || songs[0] || {}).id; }
+function previewId() { return (getSong(previewSong) || getSong(rcStore.getItem(LAST_SONG_KEY)) || songs[0] || {}).id; }
 // Breit: erst auswaehlen, ein zweiter Klick oeffnet. Schmal: gleich oeffnen.
 function catalogOpen(id) {
   if (!catalogWide() || id === previewId()) { showSong(id); return; }
@@ -2556,11 +2603,11 @@ function chordId(name) {
 const EASY_CHORDS = ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Dmaj7', 'Gmaj7', 'Amaj7', 'Fmaj7', 'Cadd9', 'Dsus2', 'Dsus4', 'Asus2', 'Asus4', 'Esus4', 'A7sus4', 'E5', 'A5', 'D5'];
 function readKnown() {
   let k = null;
-  try { k = JSON.parse(localStorage.getItem(KNOWN_KEY)); } catch {}
+  try { k = JSON.parse(rcStore.getItem(KNOWN_KEY)); } catch {}
   const ids = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
   return { mode: k && k.mode === 'cant' ? 'cant' : 'can', can: ids(k && k.can), cant: ids(k && k.cant) };
 }
-function saveKnown(k) { localStorage.setItem(KNOWN_KEY, JSON.stringify(k)); renderSongList(); }
+function saveKnown(k) { rcStore.setItem(KNOWN_KEY, JSON.stringify(k)); renderSongList(); }
 function setKnownMode(mode) { saveKnown({ ...readKnown(), mode }); }
 function toggleKnown(id) {
   const k = readKnown();
@@ -2639,7 +2686,7 @@ function searchSongs(q) {
 
 function setCatalogView(v) {
   catalogView = v;
-  localStorage.setItem(VIEW_KEY, v);
+  rcStore.setItem(VIEW_KEY, v);
   renderSongList();
 }
 function renderSongList() {
@@ -3037,7 +3084,7 @@ const isWordChar = c => !!c && /[\p{L}\p{N}'\u2019]/u.test(c);
 let ed = null, dockOpen = false, edClip = null, gripReturn = null;
 let edGripOn = playerPrefEarly('rubichord_edit_grip') !== '0';
 let edPalette = ['song', 'all'].find(v => v === playerPrefEarly('rubichord_edit_palette')) || 'fit';
-function playerPrefEarly(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+function playerPrefEarly(key) { try { return rcStore.getItem(key); } catch (_) { return null; } }
 
 function setSongHeader() {
   document.body.classList.toggle('song-editing', !!ed);
@@ -3874,7 +3921,7 @@ function exportSong(id) {
   if (!song) return;
   const d = new Date(song.createdAt).toISOString().slice(0,10);
   const name = song.title.replace(/[^a-zA-Z0-9\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df -]/g,'').replace(/\s+/g,'-');
-  downloadJSON(song, 'rubichord-'+name+'-'+d+'.chord.json');
+  downloadJSON({type:'rubichord-song',version:1,song}, 'rubichord-'+name+'-'+d+'.rubisong');
 }
 
 async function exportAllSongs(){try{await rcExportBackup();}catch(e){toast('Backup fehlgeschlagen: '+e.message);}}
@@ -4659,7 +4706,8 @@ function importChordJson(event) {
   reader.onload = async (e) => {
     try {
       const data = JSON.parse(e.target.result);
-      if (data.type === 'rubichord-backup') { await rcRestoreBackup(data); return; }
+      if (data.type === 'rubichord-backup') { closeImportModal(); openStorageView(); await rcRestoreBackup(data); return; }
+      if(data.type==='rubichord-song'&&data.version===1){await importSingleSong(data.song);saveSongs();closeImportModal();showSongList();return;}
       if (data.type === 'songbook-export' && Array.isArray(data.songs)) {
         for (const s of data.songs) await importSingleSong(s);
       } else if (data.id && data.title && data.sections) {
@@ -4703,7 +4751,7 @@ function resolveConflict(action) {
 // ===============================================
 // EVENT LISTENERS
 // ===============================================
-document.addEventListener('DOMContentLoaded', () => {
+rcWhenReady(() => {
   installSongEditor();installSongEditShortcuts();
   const input = document.getElementById('chordInput');
   // Only unlock keyboard when user directly taps the input field
@@ -5767,7 +5815,7 @@ function loadStudioSample(ctx, sample) {
   return promise;
 }
 function selectedStudioInstrument() {
-  const value=localStorage.getItem('rubichord_instrument');
+  const value=rcStore.getItem('rubichord_instrument');
   return INSTRUMENTS[value]?value:'piano';
 }
 function preloadStudioInstrument(instrument) {
@@ -5953,7 +6001,7 @@ function validGrip(g) {
     (!g.barre || (Number.isInteger(g.barre.fret)&&g.barre.fret>=1&&g.barre.fret<=24&&Number.isInteger(g.barre.from)&&Number.isInteger(g.barre.to)&&g.barre.from>=0&&g.barre.to<=5&&g.barre.from<g.barre.to&&g.frets.slice(g.barre.from,g.barre.to+1).every(f=>f>=g.barre.fret)));
 }
 function readCustomGrips() {
-  try {const arr=JSON.parse(localStorage.getItem(GRIP_STORAGE)||'[]');return Array.isArray(arr)?arr.filter(validGrip):[];} catch(_){return [];}
+  try {const arr=JSON.parse(rcStore.getItem(GRIP_STORAGE)||'[]');return Array.isArray(arr)?arr.filter(validGrip):[];} catch(_){return [];}
 }
 function customGripFor(name, song) {
   if(typeof name!=='string')return null;
@@ -6033,12 +6081,12 @@ function gripAttachToSong(song,name) {
 let gripEditor={frets:Array(6).fill(-1),barre:null,base:1,source:'',savedName:'',color:GRIP_COLOR,mode:'finger',anchor:null,capo:0};
 let pianoEditor={notes:[],start:14,span:14,source:'',savedName:'',color:GRIP_COLOR};
 let chordKind='guitar',gripAudioKind='';
-try{if(localStorage.getItem('rubichord_chord_kind')==='piano')chordKind='piano';}catch(_){}
+try{if(rcStore.getItem('rubichord_chord_kind')==='piano')chordKind='piano';}catch(_){}
 function getChordKind(){return chordKind;}
 function syncChordKind(){document.querySelectorAll('[data-chord-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chordKind===chordKind)));}
 function setChordKind(kind,popup=false){
   if(!['piano','guitar'].includes(kind))return;
-  chordKind=kind;try{localStorage.setItem('rubichord_chord_kind',kind);}catch(_){}
+  chordKind=kind;try{rcStore.setItem('rubichord_chord_kind',kind);}catch(_){}
   syncChordKind();
   if(popup){renderChordDiagram(byId('chordInput').value);return;}
   byId('gripName').value=(kind==='piano'?pianoEditor:gripEditor).savedName||'';
@@ -6153,8 +6201,8 @@ function renderPianoLibrary(){
   byId('gripMore').hidden=gripLibraryEntries.length<=gripLibraryLimit;byId('gripCount').textContent=gripLibraryEntries.length+' Akkorde';
 }
 let gripKey='';
-try{gripKey=localStorage.getItem('rubichord_grip_key')||'';}catch(_){}
-function gripSetKey(key){gripKey=key;try{localStorage.setItem('rubichord_grip_key',key);}catch(_){}renderGripEditor(false);renderGripLibrary();}
+try{gripKey=rcStore.getItem('rubichord_grip_key')||'';}catch(_){}
+function gripSetKey(key){gripKey=key;try{rcStore.setItem('rubichord_grip_key',key);}catch(_){}renderGripEditor(false);renderGripLibrary();}
 function gripSetCapo(value){const capo=Number(value);if(!gripCapoFits(gripEditor.frets,capo)){toast('Dieser Griff reicht mit dem Kapo über den 24. Bund hinaus.');byId('gripCapo').value=String(gripEditor.capo);return;}gripEditor.capo=capo;gripEditor.base=Math.min(gripEditor.base,20-capo);gripEditor.anchor=null;renderGripEditor(true);renderGripLibrary();}
 let gripLibraryMode='all',gripLibraryLimit=48,gripLibraryEntries=[];
 function showChordLibrary() {
@@ -6306,7 +6354,7 @@ function gripSave(copy=false) {
   // A rename creates a new entry so existing song references aren't broken.
   if(!copy&&name===state.savedName)all=all.filter(x=>x.name!==name);
   all.unshift(g);
-  try{localStorage.setItem(GRIP_STORAGE,JSON.stringify(all));}catch(_){toast('Griff konnte nicht gespeichert werden.');return;}
+  try{rcStore.setItem(GRIP_STORAGE,JSON.stringify(all));}catch(_){toast('Griff konnte nicht gespeichert werden.');return;}
   state.savedName=name;state.color=g.color;byId('gripName').value=name;
   renderGripLibrary();renderGripEditor(false);
   if(typeof gripReturn!=='undefined'&&gripReturn){returnToEditor(name);toast('Griff gespeichert und im Song eingesetzt');return;}
@@ -6314,7 +6362,7 @@ function gripSave(copy=false) {
 }
 function gripDelete(){
   const name=(chordKind==='piano'?pianoEditor:gripEditor).savedName;if(!name||!confirm('Eigenen Griff „'+name+'“ löschen? Gespeicherte Song-Griffe bleiben erhalten.'))return;
-  try{localStorage.setItem(GRIP_STORAGE,JSON.stringify(readCustomGrips().filter(g=>g.name!==name)));}catch(_){toast('Griff konnte nicht gelöscht werden.');return;}
+  try{rcStore.setItem(GRIP_STORAGE,JSON.stringify(readCustomGrips().filter(g=>g.name!==name)));}catch(_){toast('Griff konnte nicht gelöscht werden.');return;}
   gripNew();renderGripLibrary();
 }
 function gripColorChanged(){(chordKind==='piano'?pianoEditor:gripEditor).color=byId('gripColor').value;}
@@ -6403,10 +6451,10 @@ const METERS = { '4/4': 4, '3/4': 3, '6/8': 2 }; // Schlaege pro Takt, 6/8 in pu
 const CHORD_EVERY = [['beat', '1 Schlag'], ['half', '\u00bd Takt'], ['1', '1 Takt'], ['2', '2 Takte'], ['4', '4 Takte']];
 
 function playerPref(key, allowed, fallback) {
-  try { const v = localStorage.getItem(key); if (allowed.includes(v)) return v; } catch (_) {}
+  try { const v = rcStore.getItem(key); if (allowed.includes(v)) return v; } catch (_) {}
   return fallback;
 }
-function savePlayerPref(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+function savePlayerPref(key, value) { try { rcStore.setItem(key, value); } catch (_) {} }
 // Mit Ton = 'chords', Nur Text = 'teleprompter'
 let playScreenMode = playerPref('rubichord_player_sound', ['1', '0'], '1') === '1' ? 'chords' : 'teleprompter';
 let playerView = playerPref('rubichord_player_view', ['sheet', 'stage', 'track'], 'sheet');
@@ -6423,7 +6471,7 @@ let cpTimer = null;
 let cpSoundStart = Promise.resolve(false);
 let cpScheduleEpoch = 0;
 let wakeLockSentinel = null;
-let tpFontSizeVal = Math.max(14, Math.min(34, parseInt(localStorage.getItem(FONT_KEY)) || 19));
+let tpFontSizeVal = Math.max(14, Math.min(34, parseInt(rcStore.getItem(FONT_KEY)) || 19));
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const byId = id => document.getElementById(id);
@@ -7040,7 +7088,7 @@ function updateCpCta() {
 
 function setCpAuto(on) {
   cpAuto = on;
-  localStorage.setItem(CP_AUTO_KEY, on ? '1' : '0');
+  rcStore.setItem(CP_AUTO_KEY, on ? '1' : '0');
   if (!on) { clearTimeout(cpTimer); cpTimer = null; stopBeats(); renderBeats(); }
   updateTempoUi();
   updateCpCta();
@@ -7336,7 +7384,7 @@ const PEDAL_ACTIONS = [['next', 'Weiter'], ['prev', 'Zur\u00fcck'], ['play', 'St
 const PEDAL_DEFAULTS = { next: ['key:PageDown', 'key:ArrowRight', 'key:ArrowDown'], prev: ['key:PageUp', 'key:ArrowLeft', 'key:ArrowUp'], play: ['key: '] };
 const PEDAL_KEY_NAMES = { ' ': 'Leertaste', PageDown: 'Bild ab', PageUp: 'Bild auf', ArrowRight: 'Pfeil rechts', ArrowLeft: 'Pfeil links', ArrowUp: 'Pfeil hoch', ArrowDown: 'Pfeil runter', Enter: 'Eingabetaste', Backspace: 'R\u00fccktaste' };
 let pedalLearn = null, pedalSwallow = null, pedalMidi = null, pedalMidiState = '', pedalFromPlayer = false, pedalFocus = null;
-function pedalStored(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function pedalStored(key) { try { return rcStore.getItem(key); } catch { return null; } }
 function readPedal() {
   let v = null;
   try { v = JSON.parse(pedalStored(PEDAL_KEY)); } catch {}
@@ -7486,7 +7534,7 @@ document.addEventListener('fullscreenchange', () => {
 function tpChangeFontSize(delta) {
   relayoutPlayer(() => {
     tpFontSizeVal = clamp(tpFontSizeVal + delta, 14, 34);
-    localStorage.setItem(FONT_KEY, tpFontSizeVal);
+    rcStore.setItem(FONT_KEY, tpFontSizeVal);
   });
 }
 
@@ -7536,8 +7584,8 @@ const TRANSITIONS = {
 };
 
 let jamActiveKeys = ['C']; // up to 4
-let jamDurMode = localStorage.getItem(JAM_DUR_MODE_KEY) || 'sustain';
-let jamDurValue = parseFloat(localStorage.getItem(JAM_DUR_KEY)) || 1;
+let jamDurMode = rcStore.getItem(JAM_DUR_MODE_KEY) || 'sustain';
+let jamDurValue = parseFloat(rcStore.getItem(JAM_DUR_KEY)) || 1;
 let jamHistoryList = []; // complete current sequence, including repeats
 let jamHistoryKeys = [];
 let jamCurrentChord = null; // { name, keyIdx, key } of last played chord
@@ -7846,13 +7894,13 @@ function renderJamDurationRow() {
 
 function setJamDurMode(mode) {
   jamDurMode = mode;
-  localStorage.setItem(JAM_DUR_MODE_KEY, mode);
+  rcStore.setItem(JAM_DUR_MODE_KEY, mode);
   renderJamDurationRow();
 }
 
 function setJamDurValue(val) {
   jamDurValue = val;
-  localStorage.setItem(JAM_DUR_KEY, val);
+  rcStore.setItem(JAM_DUR_KEY, val);
   renderJamDurationRow();
 }
 
@@ -7987,10 +8035,11 @@ loadFolders();
 loadChordHistory();
 initDarkMode();
 initChordGrayscale();
-if (getSong(localStorage.getItem(LAST_SONG_KEY))) currentSongId = localStorage.getItem(LAST_SONG_KEY);
+if (getSong(rcStore.getItem(LAST_SONG_KEY))) currentSongId = rcStore.getItem(LAST_SONG_KEY);
 syncInstrumentSelects();
 renderJamSongCta('Song einblenden');
 renderSongList();
+rcCheckReminder();
 if (navigator.serviceWorker && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(()=>{});
 }
@@ -8045,7 +8094,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
   };
 
   function jr_log() {
-    if (localStorage.getItem(JR_DEBUG_KEY) === '1' || window.jr_debug) {
+    if (rcStore.getItem(JR_DEBUG_KEY) === '1' || window.jr_debug) {
       const args = ['[JR]'].concat(Array.prototype.slice.call(arguments));
       console.log.apply(console, args);
     }
@@ -8081,7 +8130,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
 
   // Change 1: min-duration slider
   function jr_loadMinDur() {
-    const stored = parseFloat(localStorage.getItem(JR_MIN_DUR_KEY));
+    const stored = parseFloat(rcStore.getItem(JR_MIN_DUR_KEY));
     const sec = (isFinite(stored) && stored >= 0.2 && stored <= 3.0) ? stored : 1.0;
     jr_state.minChordDurationMs = Math.round(sec * 1000);
     const slider = jr_$('jr_minDurSlider');
@@ -8096,7 +8145,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
     fillRange(jr_$('jr_minDurSlider'));
     const label = jr_$('jr_minDurValue');
     if (label) label.textContent = fmtSec(sec);
-    try { localStorage.setItem(JR_MIN_DUR_KEY, String(sec)); } catch (e) {}
+    try { rcStore.setItem(JR_MIN_DUR_KEY, String(sec)); } catch (e) {}
   }
 
   // Info modal
@@ -8496,7 +8545,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
   function jr_persistRecording() {
     try {
       let recordings = [];
-      try { recordings = JSON.parse(localStorage.getItem(JR_STORAGE_KEY) || '[]'); } catch (e) { recordings = []; }
+      try { recordings = JSON.parse(rcStore.getItem(JR_STORAGE_KEY) || '[]'); } catch (e) { recordings = []; }
       const entry = {
         id: (typeof uid === 'function' ? uid() : Date.now().toString(36)),
         createdAt: new Date().toISOString(),
@@ -8506,7 +8555,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
       };
       recordings.unshift(entry);
       while (recordings.length > JR_MAX_STORED_RECORDINGS) recordings.pop();
-      localStorage.setItem(JR_STORAGE_KEY, JSON.stringify(recordings));
+      rcStore.setItem(JR_STORAGE_KEY, JSON.stringify(recordings));
       jr_log('persisted recording', entry.id, 'total:', recordings.length);
     } catch (e) {
       jr_log('persist error', e);
@@ -8624,6 +8673,8 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
   window.jr_closeInfoModal = jr_closeInfoModal;
   window.jr_onInfoBackdrop = jr_onInfoBackdrop;
 })();
+window.rcAppInitialized=true;
 </script>
+<script>rcBoot(document.getElementById("rcAppSource").textContent);</script>
 </body>
 </html>

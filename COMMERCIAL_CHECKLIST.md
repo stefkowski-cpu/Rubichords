@@ -1,6 +1,6 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.2.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.3.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
@@ -17,7 +17,10 @@ Stand: 0.2.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [x] Player per Bluetooth-Pedal (Tastatur-Signale) und Web-MIDI steuerbar; Signale anlernbar, im Backup enthalten.
 - [ ] Pedal und MIDI mit echten Geräten testen (Umblätterpedal, Looper, Keyboard; iPhone/iPad/Android/Desktop).
 - [ ] MIDI auf iOS/iPadOS: Safari bietet kein Web-MIDI; für eine native App-Store-Version Core MIDI prüfen.
-- [ ] Songdaten auf IndexedDB migrieren, größere Bibliotheken, Mehrfensterkonflikte und Quota testen.
+- [x] Songdaten auf IndexedDB migrieren (vollständiger Rückvergleich, Altbestand bis mindestens 0.4.0 unverändert, getrennte Notfall-Arbeitskopien, Mehrfensterschutz); externe Backup-Dateien, atomare Wiederherstellung, Duplikatwahl, Speicherstatus und Erinnerung.
+- [ ] Größere Bibliotheken und tatsächlichen Quota-/Speicherausfall auf Zielgeräten testen.
+- [ ] Native Dateiauswahl/Teilen (iCloud Drive, Google Drive, OneDrive) auf Zielgeräten prüfen.
+- [ ] TXT/ChordPro-/PDF-Export als eigenständige Dateifunktion prüfen.
 - [ ] Echte iOS-PWA-Navigation, Offline-Modus, Audio, Mikrofon und App-Updates testen.
 - [ ] UX-Prüfung aller übernommenen Funktionen, insbesondere Bibliothek, Jam, Editor, Player und bevorzugte Songs.
 - [ ] Sicherheitsaudit des Importers, Schema/Größenlimits, Restore-Abbruch und Speicherausfall testen.

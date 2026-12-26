@@ -1,4 +1,4 @@
-# RubiChord · 0.2.0 (interne Entwicklungsversion)
+# RubiChord · 0.3.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -24,21 +24,33 @@ Die bisherige externe Sprachmodell-Abhängigkeit ist entfernt; Recordertexte wer
 manuell ergänzt. Die Oberfläche nutzt Systemschriften.
 
 ## Daten
-Songs, Ordner, Griffe, Farben und Einstellungen verwenden ausschließlich
-RubiChord-eigene localStorage-Schlüssel. Audioaufnahmen werden explizit in IndexedDB
-gespeichert. Backup-Dateien des Typs rubichord-backup, Version 1, enthalten
-diese lokalen Daten und gespeicherten Audioaufnahmen. Wiederherstellung ersetzt nach
-Bestätigung den lokalen RubiChord-Bestand; die Vorgänger-App wird nicht verändert.
-Beim Löschen von Browserdaten können Daten verloren gehen. Größere Bibliotheken
-benötigen einen späteren Ausbau der Song-Datenbank auf IndexedDB.
-Die PWA verwendet einen eigenen Cache und relative App-Identität; keine automatische
-Datenübernahme aus anderen Apps.
+Songs, Ordner, Griffe, Farben, Einstellungen und gespeichertes Audio liegen
+in der RubiChord-eigenen IndexedDB. Beim ersten Start werden vorhandene
+RubiChord-localStorage-Daten nach vollständigem Rückvergleich migriert (Song-, Ordner-, Griff- und Bildanzahl sowie sämtliche gespeicherten Werte). Der Altbestand bleibt bis mindestens Version 0.4.0 unverändert erhalten und wird separat als migriert markiert. Bei Abbruch wird die Migration vollständig neu versucht. Andere
+Apps bleiben unverändert. Änderungen werden automatisch gespeichert; bei
+Speicherfehlern erscheint ein Warnhinweis mit Notfall-Export. Im Notfallmodus wird mit dem letzten lesbaren Bestand weitergearbeitet; jeder Tab führt eine getrennte Arbeitskopie. Bei voller localStorage-Quote bleiben Änderungen nur im Arbeitsspeicher, bis sie extern exportiert werden. Arbeitskopien können bewusst in die Hauptbibliothek importiert werden, nicht automatisch. Audioänderungen sind im Notfallmodus gesperrt. Vor dem Update alte App-Fenster schließen.
+
+Einstellungen → Speicher & Backup zeigt Bibliotheksgröße, Aufnahmen,
+Speicherschutz und Backup-Erinnerung. Vollbackups (.rubichord, Format 2)
+enthalten die Bibliothek, eigene Griffe, Einstellungen und optional Audio.
+Nach dem Vorbereiten kann die Datei über Systemdialog, Teilen oder Download
+extern abgelegt werden (z. B. Dateien-App, iCloud Drive oder eigener Cloudanbieter).
+Keine automatische Synchronisation und keine RubiChord-Cloud.
+Einzelne Songs lassen sich als .rubisong exportieren; ältere JSON-Dateien
+und Format-1-Backups bleiben importierbar. Wiederherstellung erfolgt
+transaktional, mit Vorschau der Anzahl und Auswahl Zusammenführen/Ersetzen.
+Doppelte Song-IDs: behalten, ersetzen oder Kopie. Ohne enthaltenes Audio
+bleiben vorhandene Aufnahmen erhalten. Beim Zusammenführen bleiben lokale
+Einstellungen erhalten. Audio über 120 MB separat sichern; Backup max. 180 MB.
+Browserdaten können trotz Speicherschutz gelöscht werden: extern sichern.
+Die PWA verwendet einen eigenen Cache und relative App-Identität.
 
 ## Tests
 `for t in tests/*.test.js; do node "$t" || exit 1; done`
 Die Tests verwenden neutrale, eigene Testtexte und isolierte Akkorde.
 
 ## Versionen
+- **0.3.0** – IndexedDB-Bibliothek, Speicherstatus, externe Backups, atomarer Restore, einzelne Songdateien und Erinnerungen.
 - **0.2.0** – Player per Pedal, Fernbedienung und MIDI steuern, mit Anlernen
   (entspricht SongChord v73). Angelernte Signale sind im Backup enthalten.
 - **0.1.0** – Eigenständige Local-first-Edition.

@@ -5,7 +5,10 @@ werden auf dem Gerät gespeichert; keine KI-Importe, keine eigenen Benutzerkonte
 keine Cloud und keine Tracking-Dienste. Bei der Nutzung des Mikrofons wird Audio
 für die lokale Akkordanalyse verarbeitet. MIDI-Geräte werden nur nach Zustimmung
 im Browser verbunden; ihre Signale steuern den Player und bleiben auf dem Gerät. Eine
-explizit gespeicherte Aufnahme bleibt im Gerätespeicher. Nutzer können Dateien selbst exportieren.
+explizit gespeicherte Aufnahme bleibt im Gerätespeicher. Nutzer können Dateien selbst exportieren und einen eigenen Speicherort oder
+Cloudanbieter auswählen. RubiChord betreibt dafür keinen Cloudspeicher.
+Beim Update bleiben alte lokale Daten als Rückfallebene erhalten; bei
+Speicherfehlern können getrennte lokale Notfall-Arbeitskopien entstehen.
 
 Vor Veröffentlichung zu ergänzen und rechtlich zu prüfen:
 - Verantwortlicher, Anbieteranschrift, Kontakt, gegebenenfalls Register- und Steuerangaben.

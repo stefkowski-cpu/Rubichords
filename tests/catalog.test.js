@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,'missing '+a);return html.slice(i,j);};
-const ctx={getChordColor:c=>({C:'#c0392b',D:'#e67e22',E:'#d4ac0d',F:'#27ae60',G:'#1a8a8a',A:'#2980b9',B:'#8e44ad'})[c[0]]||'#565a78',localStorage:{getItem:()=>null}};
+const ctx={getChordColor:c=>({C:'#c0392b',D:'#e67e22',E:'#d4ac0d',F:'#27ae60',G:'#1a8a8a',A:'#2980b9',B:'#8e44ad'})[c[0]]||'#565a78',rcStore:{getItem:()=>null}};
 vm.createContext(ctx);
 vm.runInContext(slice('// Akkorde je Abschnitt in Spielreihenfolge','function songTile(')+slice('// Gleicher Klang gleich','function readKnown()')+slice('function songChordMap(','function renderKnown()')+slice('const CHROMATIC_SHARP =','function transposeSong(')+slice('function getChordIntervals(','// ===== Studio audio:'),ctx);
 const song=(rows,notes='')=>({notes,sections:rows.map(r=>({lines:[{chords:r.split(' ').map((chord,i)=>({chord,charIndex:i})).reverse()}]}))});

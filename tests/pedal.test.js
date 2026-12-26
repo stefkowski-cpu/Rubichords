@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),i=html.indexOf("const PEDAL_KEY = "),j=html.indexOf('function runPedal(',i);assert(i>0&&j>i);
-let stored='{}';const ctx={CHROMATIC_SHARP:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],localStorage:{getItem:()=>stored}};vm.createContext(ctx);vm.runInContext(html.slice(i,j),ctx);
+let stored='{}';const ctx={CHROMATIC_SHARP:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],rcStore:{getItem:()=>stored}};vm.createContext(ctx);vm.runInContext(html.slice(i,j),ctx);
 for(const [k,a] of [['PageDown','next'],['ArrowRight','next'],['ArrowDown','next'],['PageUp','prev'],['ArrowLeft','prev'],['ArrowUp','prev'],[' ','play'],['Enter',''],['b','']])assert.equal(ctx.pedalAction('key:'+k),a,k);
 stored=JSON.stringify({next:'key: ',prev:'midi:cc64',play:7});
 assert.equal(ctx.pedalAction('key: '),'next','angelernt geht vor');assert.equal(ctx.pedalAction('midi:cc64'),'prev');assert.equal(ctx.pedalAction('key:PageDown'),'next');assert.equal(ctx.readPedal().play,'');
