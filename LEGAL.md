@@ -1,0 +1,15 @@
+# Rechtliche Unterlagen – Arbeitsentwurf, nicht veröffentlichungsreif
+
+RubiChord ist ein lokales Musikwerkzeug. Songinhalte, Einstellungen und Aufnahmen
+werden auf dem Gerät gespeichert; keine KI-Importe, keine eigenen Benutzerkonten,
+keine Cloud und keine Tracking-Dienste. Bei der Nutzung des Mikrofons wird Audio
+für die lokale Akkordanalyse verarbeitet. Eine explizit gespeicherte Aufnahme
+bleibt im Gerätespeicher. Nutzer können Dateien selbst exportieren.
+
+Vor Veröffentlichung zu ergänzen und rechtlich zu prüfen:
+- Verantwortlicher, Anbieteranschrift, Kontakt, gegebenenfalls Register- und Steuerangaben.
+- Datenschutzinformationen zum konkreten Hosting/Vertrieb, Plattformdiensten,
+  Speicherzugriff und Backups; Betroffenenrechte und Kontakt.
+- Nutzungsbedingungen, Lizenzbedingungen, Leistungsumfang und Verbraucherinformationen.
+- Rechte an importierten Inhalten und eigenen Bildern; keine mitgelieferten Songs.
+- Audio- und Softwarelizenzprüfung einschließlich ursprünglicher Quellen.

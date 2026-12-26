@@ -1,0 +1,41 @@
+# RubiChord – verbindliche Produkt- und Release-Checkliste
+
+Stand: 0.1.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+
+## Technik
+- [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
+- [x] Einheitliche Marke RubiChord, eigene App-Identität, Cache- und Speicherpräfixe.
+- [x] KI-/Web-/URL-Import, Online-Suche, Server- und Synchronisationsmodule entfernt.
+- [x] Drei lokale Einstiege: manuell, Zwischenablage, Datei.
+- [x] Akkordfarben-Cover als Standard; eigene Bilder optional.
+- [x] Musikalische Module aus v72 übernommen; 17 bisherige lokale Regressionstests laufen.
+- [x] Recorder mit lokalem DSP; explizite lokale Audiospeicherung.
+- [ ] Recorder-Sprachtranskription: optionales, vollständig offline paketiertes Modell prüfen,
+  inklusive Rechte, Dateigröße und Performance; zunächst nur manueller Text.
+- [x] Versioniertes lokales Backup inkl. Aufnahmen und Einstellungen; explizite Wiederherstellung.
+- [ ] Vollständiger Browser-Rundlauftest für Backup inkl. Audio, iPhone/iPad/Android/Desktop.
+- [ ] Songdaten auf IndexedDB migrieren, größere Bibliotheken, Mehrfensterkonflikte und Quota testen.
+- [ ] Echte iOS-PWA-Navigation, Offline-Modus, Audio, Mikrofon und App-Updates testen.
+- [ ] UX-Prüfung aller übernommenen Funktionen, insbesondere Bibliothek, Jam, Editor, Player und bevorzugte Songs.
+- [ ] Sicherheitsaudit des Importers, Schema/Größenlimits, Restore-Abbruch und Speicherausfall testen.
+
+## Rechte, Datenschutz und Marke
+- [x] Keine mitgelieferten Songs oder personenbezogenen Inhalte.
+- [x] 46 isolierte Sample-Dateien gegen vorhandenes Manifest verifiziert; Herkunft und CC-BY-Hinweise erhalten.
+- [ ] Originalquellen, genaue Urheberangaben, sämtliche Sample-/Code-/Icon-Lizenzen
+  und kommerzielle Weiterverbreitungsrechte separat prüfen; unklare Assets ersetzen.
+- [ ] DPMA-Markenstatus und Freigabe RubiChord, Domain und App-Store-Namenskonflikte prüfen.
+- [ ] Datenschutz-, Impressums- und Nutzungsbedingungen mit echten Anbieterangaben fertigstellen.
+- [ ] Juristische Schlussprüfung, Verbraucherinformationen und Rechtehinweise vor Release.
+
+## Vertrieb
+- [ ] Geschäftsmodell und Preisstrategie.
+- [ ] Native Verpackung, Apple-/Android-Richtlinien und Store-Tests.
+- [ ] Hosting und App-Update-Konzept entscheiden, keine automatische Veröffentlichung.
+- [ ] Produktwebsite, Onboarding, Tutorials, Marketing, Support und Fehlerkanal.
+- [ ] Release-Freigabe durch den Projektinhaber.
+
+## Offene Risiken
+Browser-Speicher kann verloren gehen; lokale Backups regelmäßig extern sichern.
+Keine automatische Geräte-Synchronisation. Browser-/Plattformtests und Lizenzfreigabe ausstehend.
+Die Recorder-Transkription ist bewusst nicht enthalten, da das Vorgängermodul externe Modelle lud.
