@@ -3,8 +3,9 @@
 RubiChord ist ein lokales Musikwerkzeug. Songinhalte, Einstellungen und Aufnahmen
 werden auf dem Gerät gespeichert; keine KI-Importe, keine eigenen Benutzerkonten,
 keine Cloud und keine Tracking-Dienste. Bei der Nutzung des Mikrofons wird Audio
-für die lokale Akkordanalyse verarbeitet. Eine explizit gespeicherte Aufnahme
-bleibt im Gerätespeicher. Nutzer können Dateien selbst exportieren.
+für die lokale Akkordanalyse verarbeitet. MIDI-Geräte werden nur nach Zustimmung
+im Browser verbunden; ihre Signale steuern den Player und bleiben auf dem Gerät. Eine
+explizit gespeicherte Aufnahme bleibt im Gerätespeicher. Nutzer können Dateien selbst exportieren.
 
 Vor Veröffentlichung zu ergänzen und rechtlich zu prüfen:
 - Verantwortlicher, Anbieteranschrift, Kontakt, gegebenenfalls Register- und Steuerangaben.

@@ -122,6 +122,10 @@ async function rcValidateBackup(data){
   for(const k of [HISTORY_KEY,KNOWN_KEY,RECENT_KEY,FOLDER_STATE_KEY,'rubichord_jr_recordings']){
     if(typeof src[k]==='string'&&src[k].length<1500000){const value=JSON.parse(src[k]);if(value&&typeof value==='object')next[k]=JSON.stringify(value);}
   }
+  // Angelernte Pedal-Signale mitnehmen; der MIDI-Zugriff wird auf jedem Geraet neu erlaubt
+  if(typeof src[PEDAL_KEY]==='string'&&src[PEDAL_KEY].length<1000){const p=JSON.parse(src[PEDAL_KEY])||{},own={};
+    for(const a of ['next','prev','play'])if(typeof p[a]==='string'&&/^(?:key:[^\x00-\x1f]{1,40}|midi:(?:(?:cc|note|pc)\d{1,3}|start|stop))$/.test(p[a]))own[a]=p[a];
+    next[PEDAL_KEY]=JSON.stringify(own);}
   const recordings=[];let total=0;const ids=new Set();
   for(const r of data.recordings){
     if(!r||!rcSafeId(r.id)||ids.has(r.id)||typeof r.base64!=='string'||!/^audio\/[a-z0-9.+-]+(?:;[^<>]*)?$/i.test(r.mime))throw Error('Ungültige Aufnahme');

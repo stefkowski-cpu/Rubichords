@@ -1,6 +1,6 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.1.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.2.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
@@ -14,6 +14,9 @@ Stand: 0.1.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
   inklusive Rechte, Dateigröße und Performance; zunächst nur manueller Text.
 - [x] Versioniertes lokales Backup inkl. Aufnahmen und Einstellungen; explizite Wiederherstellung.
 - [ ] Vollständiger Browser-Rundlauftest für Backup inkl. Audio, iPhone/iPad/Android/Desktop.
+- [x] Player per Bluetooth-Pedal (Tastatur-Signale) und Web-MIDI steuerbar; Signale anlernbar, im Backup enthalten.
+- [ ] Pedal und MIDI mit echten Geräten testen (Umblätterpedal, Looper, Keyboard; iPhone/iPad/Android/Desktop).
+- [ ] MIDI auf iOS/iPadOS: Safari bietet kein Web-MIDI; für eine native App-Store-Version Core MIDI prüfen.
 - [ ] Songdaten auf IndexedDB migrieren, größere Bibliotheken, Mehrfensterkonflikte und Quota testen.
 - [ ] Echte iOS-PWA-Navigation, Offline-Modus, Audio, Mikrofon und App-Updates testen.
 - [ ] UX-Prüfung aller übernommenen Funktionen, insbesondere Bibliothek, Jam, Editor, Player und bevorzugte Songs.
@@ -25,6 +28,7 @@ Stand: 0.1.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Originalquellen, genaue Urheberangaben, sämtliche Sample-/Code-/Icon-Lizenzen
   und kommerzielle Weiterverbreitungsrechte separat prüfen; unklare Assets ersetzen.
 - [ ] DPMA-Markenstatus und Freigabe RubiChord, Domain und App-Store-Namenskonflikte prüfen.
+- [ ] MIDI-Zugriff in Datenschutzinformationen und Store-Angaben aufnehmen (nur nach Zustimmung, Verarbeitung ausschließlich lokal).
 - [ ] Datenschutz-, Impressums- und Nutzungsbedingungen mit echten Anbieterangaben fertigstellen.
 - [ ] Juristische Schlussprüfung, Verbraucherinformationen und Rechtehinweise vor Release.
 

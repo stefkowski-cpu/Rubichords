@@ -7,7 +7,7 @@ const ctx={
  uid:()=>String(++nextId), GRIP_NAME_RE:/^[A-Za-z0-9 #/+-]+$/, SECTION_TYPES:['Verse','Chorus'],ALL_KEYS:['C','G','Am'],
  validGrip:g=>g.name==='Am',normalizeImportedImage:async()=>'',STORAGE_KEY:'rubichord_songs',FOLDERS_KEY:'rubichord_folders',GRIP_STORAGE:'rubichord_custom_grips_v1',
  DEFAULT_CHORD_COLORS:{C:'#abcdef'},VIEW_KEY:'rubichord_catalog_wall',COVER_KEY:'rubichord_cover',LAST_SONG_KEY:'rubichord_last_song',CHORD_GRAYSCALE_KEY:'rubichord_mono',
- FONT_KEY:'rubichord_font_size',CP_AUTO_KEY:'rubichord_cp_auto',DIAGRAM_KIND_KEY:'rubichord_player_diagram_kind_v72',JAM_DUR_KEY:'rubichord_jam_duration',JAM_DUR_MODE_KEY:'rubichord_jam_dur_mode',
+ FONT_KEY:'rubichord_font_size',CP_AUTO_KEY:'rubichord_cp_auto',DIAGRAM_KIND_KEY:'rubichord_player_diagram_kind_v72',PEDAL_KEY:'rubichord_pedal',JAM_DUR_KEY:'rubichord_jam_duration',JAM_DUR_MODE_KEY:'rubichord_jam_dur_mode',
  HISTORY_KEY:'rubichord_chord_history',KNOWN_KEY:'rubichord_known_chords',RECENT_KEY:'rubichord_recent',FOLDER_STATE_KEY:'rubichord_folder_state',
  localStorage:{get length(){return cache.size},key:i=>[...cache.keys()][i],getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},
  Blob,Uint8Array,atob
@@ -20,6 +20,8 @@ vm.createContext(ctx);vm.runInContext(storage,ctx);
  const data={version:1,settings:{rubichord_songs:JSON.stringify([s]),chordsheet_songs:'NEVER',rubichord_chordColors:'{"C":"#123456"}'},recordings:[{id:'rec',createdAt:'2026-01-01',base64:'AQID',mime:'audio/webm'}]};
  const ready=await ctx.rcValidateBackup(data);assert.equal(ready.count,1);assert.equal(ready.recordings[0].blob.size,3);assert.equal(ready.next.chordsheet_songs,undefined);
  ctx.rcWriteSnapshot(ready.next);assert.equal(cache.get('chordsheet_songs'),'PRIVATE');assert.equal(JSON.parse(cache.get('rubichord_songs'))[0].title,'Own exercise');
+ const pedal=await ctx.rcValidateBackup({...data,settings:{...data.settings,rubichord_midi:'1',rubichord_pedal:JSON.stringify({next:'midi:note21',prev:'key:Enter',play:'<b>x</b>',other:'key:a'})}});
+ assert.deepEqual(JSON.parse(pedal.next.rubichord_pedal),{next:'midi:note21',prev:'key:Enter'});assert.equal(pedal.next.rubichord_midi,undefined);
  await assert.rejects(ctx.rcValidateBackup({...data,version:99}),/Backupformat/);
  await assert.rejects(ctx.rcValidateBackup({...data,recordings:[{id:'rec',base64:'AQID',mime:'text/html'}]}),/Aufnahme/);
  assert.doesNotMatch(html,/SongChordNAS|https?:\/\/(?:api\.|fonts\.|itunes\.|duckduckgo)|cdn\.jsdelivr/);

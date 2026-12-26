@@ -1,4 +1,4 @@
-# RubiChord · 0.1.0 (interne Entwicklungsversion)
+# RubiChord · 0.2.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -12,6 +12,11 @@ Songkatalog, Akkordfarben-Cover, manuelle Eingabe, Zwischenablageimport,
 TXT/ChordPro/JSON-Import mit bearbeitbarer Vorschau, Songeditor, Transposition,
 Gitarren- und Klaviergriffe, Jam Board, Chord Player, Teleprompter, lokale
 Akkordanalyse im Recorder und explizites Speichern von Audioaufnahmen.
+
+Weiter, Zurück und Start/Pause im Player lassen sich ohne Hände auslösen: per
+Bluetooth-Umblätterpedal im Tastatur-Modus oder per MIDI (Looper, Pedal,
+Keyboard-Taste). Andere Signale werden unter Einstellungen → „Pedal & Fernbedienung“
+angelernt und getestet. MIDI nutzt die Web-MIDI-API des Browsers und fehlt in Safari.
 
 Keine KI- oder Webseitenimporte, kein Server-Backend, keine Gerätefreigabe,
 keine Benutzerkonten, keine Cloud, keine Online-Metadaten oder Cover-Abfragen.
@@ -32,6 +37,11 @@ Datenübernahme aus anderen Apps.
 ## Tests
 `for t in tests/*.test.js; do node "$t" || exit 1; done`
 Die Tests verwenden neutrale, eigene Testtexte und isolierte Akkorde.
+
+## Versionen
+- **0.2.0** – Player per Pedal, Fernbedienung und MIDI steuern, mit Anlernen
+  (entspricht SongChord v73). Angelernte Signale sind im Backup enthalten.
+- **0.1.0** – Eigenständige Local-first-Edition.
 
 ## Herkunft und Rechte
 Abgespalten vom geprüften Quellstand v72, Commit
