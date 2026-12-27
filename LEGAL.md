@@ -15,5 +15,5 @@ Vor Veröffentlichung zu ergänzen und rechtlich zu prüfen:
 - Datenschutzinformationen zum konkreten Hosting/Vertrieb, Plattformdiensten,
   Speicherzugriff und Backups; Betroffenenrechte und Kontakt.
 - Nutzungsbedingungen, Lizenzbedingungen, Leistungsumfang und Verbraucherinformationen.
-- Rechte an importierten Inhalten und eigenen Bildern; keine mitgelieferten Songs.
+- Rechte an importierten Inhalten und eigenen Bildern; 20 historische Beispielsongs mit Credits und Quellen (SONG_LICENSES.md), Schlussprüfung vor Veröffentlichung.
 - Audio- und Softwarelizenzprüfung einschließlich ursprünglicher Quellen.

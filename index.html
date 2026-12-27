@@ -1156,6 +1156,8 @@ button.ed-grip { position: relative; }
 .rc-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-status-row span{font-size:12px;color:#27ae60}.rc-status-row span[data-state="error"]{color:var(--accent)}.rc-status-row span[data-state="busy"]{color:var(--ink-2)}
 .rc-meter{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}.rc-meter span{display:block;height:100%;background:#238a86;width:0%}.rc-check{display:flex;align-items:center;gap:10px}.rc-check input{width:20px;height:20px;flex:none;accent-color:var(--accent-fill)}
 .rc-boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px}.rc-boot .rc-box{max-width:440px}.rc-warning{position:fixed;top:calc(var(--sat) + 52px);left:0;right:0;z-index:9900;padding:10px;background:var(--surface);border:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:8px}.rc-warning span{flex-basis:100%}.rc-boot[hidden],.rc-warning[hidden],#rcExportActions[hidden],#rcQuotaWrap[hidden]{display:none!important}
+
+.credits-fields{display:grid;gap:8px;max-height:56vh;overflow:auto}.credits-editor{margin:8px 0}.credits-line{font-size:.77rem;opacity:.76;margin:14px 0}.credits-line[hidden]{display:none!important}.folder-choice{cursor:pointer;display:flex;align-items:center;gap:12px}.folder-choice input{width:22px;height:22px;accent-color:var(--accent);flex:none}.move-folder-list{max-height:46vh;overflow:auto}#moveFolderCount{font-size:.9rem;color:var(--ink-2)}
 </style>
 </head>
 <body data-view="listView">
@@ -1313,10 +1315,12 @@ button.ed-grip { position: relative; }
       <div class="field"><label for="songMeterSelect">Taktart</label><select id="songMeterSelect" onchange="setTempo({ meter: this.value }, true)"><option>4/4</option><option>3/4</option><option>6/8</option></select></div>
     </div>
     <textarea id="songNotesField" class="song-notes-field" rows="1" placeholder="Notizen, Kapo &hellip;" aria-label="Notizen" oninput="autoGrowTextarea(this)" onblur="onNotesBlur(this.value)"></textarea>
+    <details class="credits-editor"><summary>Credits</summary><button type="button" class="btn quiet" onclick="openCredits(currentSongId)">Credits bearbeiten</button></details>
     <p id="songHint"></p>
     <div id="songDoc"><div id="edMirror" aria-hidden="true"></div><textarea id="edText" aria-label="Liedtext mit Akkorden" placeholder="Liedtext eingeben oder einf&uuml;gen &hellip;" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea><div id="edLayer"></div></div>
   </div>
   <div id="songSheet" class="song-show"></div>
+  <p id="songCreditsLine" class="song-show credits-line" hidden></p>
   <div id="songDock"></div>
 </main>
 
@@ -1477,6 +1481,8 @@ button.ed-grip { position: relative; }
   <div class="prefs-card">
     <button class="row-btn" onclick="openStorageView()"><svg class="i"><use href="#i-export"/></svg><span>Speicher &amp; Backup<small>Bibliothek, Aufnahmen und Datensicherung</small></span></button>
   </div>
+  <h2 class="prefs-section-title">Beispielsongs</h2>
+  <div class="prefs-card"><button class="row-btn" onclick="restoreStarterSongs()"><svg class="i"><use href="#i-songs"/></svg><span>Beispielsongs wiederherstellen<small>Fehlende Titel ergänzen – vorhandene Songs bleiben unverändert</small></span></button></div>
   <h2 class="prefs-section-title">Akkord-Farben</h2>
   <div class="prefs-card">
     <div class="chord-mono-settings"><label class="switch"><input type="checkbox" role="switch" id="chordGrayscaleToggle" onchange="setChordGrayscale(this.checked)">Akkorde in Grautönen</label><small>Die eingestellten Farben bleiben erhalten.</small></div>
@@ -1485,7 +1491,7 @@ button.ed-grip { position: relative; }
   </div>
   <h2 class="prefs-section-title">&Uuml;ber die App</h2>
   <div class="credits">
-    <p>RubiChord · 0.5.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
+    <p>RubiChord · 0.6.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
     <p>Importiere ausschließlich Inhalte, für deren Nutzung du berechtigt bist. Inhalte bleiben auf deinem Gerät. Keine Konten oder Cloud.</p>
     <p>Instrumentaufnahmen: <a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">Quellen und Lizenz</a> (CC BY 3.0). E-Piano und Ambient-Synth werden modelliert.</p>
     <p><a href="LEGAL.md">Datenschutz, Impressum und Nutzungsbedingungen – Entwurf</a></p>
@@ -1670,11 +1676,13 @@ button.ed-grip { position: relative; }
   </div>
 </div>
 
+<div class="modal-overlay" id="creditsModal"><div class="modal"><h3 id="creditsTitle">Credits</h3><div class="credits-fields"><label class="field"><span>Musik</span><input id="credit-music" maxlength="2000"></label><label class="field"><span>Text</span><input id="credit-lyrics" maxlength="2000"></label><label class="field"><span>Bearbeitung / Übersetzung</span><input id="credit-arrangement" maxlength="2000"></label><label class="field"><span>Quelle</span><input id="credit-source" maxlength="2000"></label><label class="field"><span>Copyright-Hinweis</span><input id="credit-copyright" maxlength="2000"></label><label class="field"><span>Rechte</span><select id="credit-rights"><option value="unknown">Unbekannt</option><option value="public-domain">Gemeinfrei</option><option value="own">Eigenes Werk</option><option value="permission">Mit Erlaubnis</option></select></label></div><button class="btn" id="creditsSave" onclick="saveCredits()">Speichern</button><button class="btn quiet btn-cancel" onclick="closeCredits()">Schließen</button></div></div>
 <div class="modal-overlay" id="moveFolderModal">
   <div class="modal-box">
-    <h3>In Ordner verschieben</h3>
+    <h3>Ordner zuordnen</h3>
     <div class="move-folder-list" id="moveFolderList"></div>
-    <div class="modal-actions"><button class="btn-cancel" onclick="closeMoveFolderModal()">Abbrechen</button></div>
+    <p id="moveFolderCount" role="status"></p><button class="btn quiet" onclick="clearFolderSelection()">Alle Zuordnungen entfernen</button>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeMoveFolderModal()">Abbrechen</button><button class="btn-primary" onclick="applyFolderSelection()">Speichern</button></div>
   </div>
 </div>
 
@@ -1708,7 +1716,7 @@ button.ed-grip { position: relative; }
 <div id="printSheet"></div>
 
 <script src="library-store.js?v=3"></script>
-<script src="storage.js?v=4"></script>
+<script src="storage.js?v=5"></script>
 <script id="rcAppSource" type="text/plain">
 // ===============================================
 // DATA
@@ -1728,6 +1736,132 @@ const FOLDER_DEFAULT_COLOR = '#0f3460';
 let folders = [];
 let editingFolderId = null;
 let movingSongId = null;
+let pendingFolderIds = new Set();
+// folderIds is authoritative when present; folderId remains a legacy primary pointer.
+// Optional structured credits, independent of the edition.
+const CREDIT_FIELDS=[['music','Musik'],['lyrics','Text'],['arrangement','Bearbeitung / Übersetzung'],['source','Quelle'],['copyright','Copyright-Hinweis']];
+const CREDIT_RIGHTS={'public-domain':'Gemeinfrei',own:'Eigenes Werk',permission:'Mit Erlaubnis',unknown:'Unbekannt'};
+function normalizeCredits(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return undefined;
+ const out={};for(const k of ['music','lyrics','arrangement','source','copyright'])if(typeof value[k]==='string'&&value[k].trim())out[k]=value[k].trim().slice(0,2000);
+ if(Object.prototype.hasOwnProperty.call(CREDIT_RIGHTS,value.rights))out.rights=value.rights;
+ return Object.keys(out).length?{...out,rights:out.rights||'unknown'}:undefined;
+}
+let creditSongId=null;
+function creditsSummary(song){
+ const c=normalizeCredits(song?.credits);if(!c)return '';
+ return [c.music&&'Musik: '+c.music,c.lyrics&&'Text: '+c.lyrics,CREDIT_RIGHTS[c.rights]].filter(Boolean).join(' · ');
+}
+function openCredits(id){
+ const song=getSong(id);if(!song)return;
+ creditSongId=id;const c=normalizeCredits(song.credits)||{},locked=!!song.bundledId;
+ byId('creditsTitle').textContent='Credits · '+song.title;
+ for(const [k] of CREDIT_FIELDS){const el=byId('credit-'+k);el.value=c[k]||'';el.readOnly=locked;}
+ byId('credit-rights').value=c.rights||'unknown';byId('credit-rights').disabled=locked;
+ byId('creditsSave').hidden=locked;
+ byId('creditsModal').classList.add('visible');
+}
+function closeCredits(){byId('creditsModal').classList.remove('visible');creditSongId=null;}
+function saveCredits(){
+ const song=getSong(creditSongId);if(!song||song.bundledId)return;
+ const value={rights:byId('credit-rights').value};for(const [k] of CREDIT_FIELDS)value[k]=byId('credit-'+k).value;
+ const old=song.credits;song.credits=normalizeCredits(value);
+ try{saveSongs();}catch(e){song.credits=old;toast('Credits konnten nicht gespeichert werden.');return;}
+ closeCredits();if(document.body.dataset.view==='songView')renderSongPage();toast('Credits gespeichert');
+}
+
+function songFolderIds(song) {
+  const ids = Array.isArray(song?.folderIds) ? song.folderIds : (song?.folderId ? [song.folderId] : []);
+  return [...new Set(ids.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(id)))];
+}
+function setSongFolders(song, ids) {
+  song.folderIds = songFolderIds({folderIds:ids});
+  song.folderId = song.folderIds[0] || null;
+}
+function assignOwnFolder(song) {
+  const own = folders.find(f => f.id === 'starter-own') || folders.find(f => f.defaultOwn === true);
+  setSongFolders(song, own ? [own.id] : []);
+}
+function prepareImportedFolders(song, folderMap) {
+  const explicitlyAssigned = Array.isArray(song.folderIds) || Object.prototype.hasOwnProperty.call(song,'folderId');
+  if(!explicitlyAssigned){assignOwnFolder(song);return;}
+  const ids=songFolderIds(song).map(id => folderMap?.get(id)||id).filter(id=>folders.some(f=>f.id===id));
+  // A single imported file with unknown folder IDs is a new song; no phantom folders.
+  if(!folderMap && songFolderIds(song).length && !ids.length)assignOwnFolder(song);else setSongFolders(song,ids);
+}
+function mergeImportedFolders(list) {
+  const map=new Map();
+  if(!Array.isArray(list))return map;
+  for(const f of list){
+    if(!f || typeof f.id!=='string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(f.id) || typeof f.name!=='string')continue;
+    const existing=folders.find(x=>x.id===f.id);
+    if(existing && existing.name===f.name){map.set(f.id,f.id);continue;}
+    const id=existing?uid():f.id;
+    folders.push({id,name:f.name.slice(0,160),color:/^#[a-f0-9]{6}$/i.test(f.color)?f.color:FOLDER_DEFAULT_COLOR});
+    map.set(f.id,id);
+  }
+  return map;
+}
+
+// Historical starter collection; source editions and arrangement notes: SONG_LICENSES.md
+const STARTER_KEY = 'rubichord_starter_v1';
+const STARTER_GROUPS = [
+ {id:'starter-own',name:'Eigene',color:'#526d70',defaultOwn:true},
+ {id:'starter-christmas',name:'Christmas',color:'#a83839'},
+ {id:'starter-folk',name:'Folk & Traditionals',color:'#bc792d'},
+ {id:'starter-german',name:'Deutsche Volkslieder',color:'#31805e'},
+ {id:'starter-classical',name:'Classical',color:'#6456a3'}
+];
+const STARTER_DEFS = [{"slug":"silent-night","title":"Stille Nacht, heilige Nacht","artist":"Joseph Mohr / Franz Xaver Gruber","key":"C","meter":"6/8","bpm":72,"group":"christmas","pat":"C|G C|F C|F C|G C|C G C","verses":["Stille Nacht! Heilige Nacht!/Alles schläft; einsam wacht/Nur das traute hochheilige Paar./Holder Knab im lockigen Haar,/Schlaf in himmlischer Ruh!/Schlaf in himmlischer Ruh!","Stille Nacht! Heilige Nacht!/Gottes Sohn, o wie lacht/Lieb aus deinem göttlichen Mund,/Da uns schlägt die rettende Stund,/Jesus in deiner Geburt!/Jesus in deiner Geburt!","Stille Nacht! Heilige Nacht!/Die der Welt Heil gebracht,/Aus des Himmels goldenen Höhn/Uns der Gnaden Fülle lässt sehn,/Jesum in Menschengestalt!/Jesum in Menschengestalt!","Stille Nacht! Heilige Nacht!/Wo sich heut alle Macht/Väterlicher Liebe ergoss,/Und als Bruder huldvoll umschloss/Jesus die Völker der Welt!/Jesus die Völker der Welt!","Stille Nacht! Heilige Nacht!/Lange schon uns bedacht,/Als der Herr vom Grimme befreit,/In der Väter urgrauer Zeit/Aller Welt Schonung verhieß!/Aller Welt Schonung verhieß!","Stille Nacht! Heilige Nacht!/Hirten erst kundgemacht/Durch der Engel Halleluja,/Tönt es laut bei Ferne und Nah:/Jesus, der Retter ist da!/Jesus, der Retter ist da!"],"chorus":"","cp":"","credits":{"music":"Franz Xaver Gruber (1787–1863)","lyrics":"Joseph Mohr (1792–1848)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Mohr/Gruber, 1818; Mohr autograph c. 1820 · https://sammlung-online.salzburgmuseum.at/detail/collection/c6be0c0f-2a40-4ddc-82c4-0e7b1a5113f3","rights":"public-domain"}},{"slug":"tannenbaum","title":"O Tannenbaum","artist":"Ernst Anschütz / Traditional","key":"C","meter":"3/4","bpm":90,"group":"christmas","pat":"C G|G C|C F|G C|C G|G C","verses":["O Tannenbaum, o Tannenbaum,/Wie treu sind deine Blätter!/Du grünst nicht nur zur Sommerzeit,/Nein auch im Winter, wenn es schneit./O Tannenbaum, o Tannenbaum,/Wie treu sind deine Blätter!","O Tannenbaum, o Tannenbaum,/Du kannst mir sehr gefallen!/Wie oft hat nicht zur Weihnachtszeit/Ein Baum von dir mich hoch erfreut!/O Tannenbaum, o Tannenbaum,/Du kannst mir sehr gefallen!","O Tannenbaum, o Tannenbaum,/Dein Kleid will mich was lehren:/Die Hoffnung und Beständigkeit/Gibt Trost und Kraft zu jeder Zeit./O Tannenbaum, o Tannenbaum,/Dein Kleid will mich was lehren!"],"chorus":"","cp":"","credits":{"music":"Traditionell","lyrics":"Ernst Anschütz (1780–1861)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Anschütz, 1824, Edition B · https://uni-freiburg.de/liederlexikon/lieder/o-tannenbaum/editionb/","rights":"public-domain"}},{"slug":"jingle-bells","title":"Jingle Bells","artist":"James Lord Pierpont","key":"C","meter":"4/4","bpm":112,"group":"christmas","pat":"C|F|G|C|C|F|G|G7","verses":["Dashing through the snow/In a one-horse open sleigh,/O'er the fields we go,/Laughing all the way./Bells on bobtail ring,/Making spirits bright,/What fun it is to ride and sing/A sleighing song tonight!","A day or two ago/I thought I'd take a ride,/And soon Miss Fannie Bright/Was seated by my side./The horse was lean and lank,/Misfortune seemed his lot;/He got into a drifted bank,/And we, we got upsot.","Now the ground is white,/Go it while you're young;/Take the girls tonight,/And sing this sleighing song./Just get a bobtailed bay,/Two-forty for his speed;/Then hitch him to an open sleigh,/And crack! you'll take the lead."],"chorus":"Jingle bells, jingle bells, jingle all the way!/Oh what fun it is to ride in a one-horse open sleigh!/Jingle bells, jingle bells, jingle all the way!/Oh what fun it is to ride in a one-horse open sleigh!","cp":"C|F C G7|C|F C G7 C","credits":{"music":"James Lord Pierpont (1822–1893)","lyrics":"James Lord Pierpont (1822–1893)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"College Songs, Waite 1887 · https://en.wikisource.org/wiki/Page:College_Songs_(Waite,_1887).djvu/76","rights":"public-domain"}},{"slug":"deck-halls","title":"Deck the Hall","artist":"Thomas Oliphant / Welsh traditional","key":"G","meter":"4/4","bpm":108,"group":"christmas","pat":"G D G|D G|G D G|D G|D G|D A D|G C|G D G","verses":["Deck the hall with boughs of holly,/Fa la la la la, la la la la./'Tis the season to be jolly,/Fa la la la la, la la la la./Fill the meadcup, drain the barrel,/Fa la la, la la la, la la la./Troul the ancient Christmas carol,/Fa la la la la, la la la la.","See the flowing bowl before us,/Fa la la la la, la la la la./Strike the harp and join the chorus,/Fa la la la la, la la la la./Follow me in merry measure,/Fa la la, la la la, la la la./While I sing of beauty's treasure,/Fa la la la la, la la la la.","Fast away the old year passes,/Fa la la la la, la la la la./Hail the new, ye lads and lasses!/Fa la la la la, la la la la./Laughing, quaffing all together,/Fa la la, la la la, la la la./Heedless of the wind and weather,/Fa la la la la, la la la la."],"chorus":"","cp":"","credits":{"music":"Welsh traditional","lyrics":"Thomas Oliphant (1799–1873)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Oliphant, 1862 · https://en.wikisource.org/wiki/Deck_the_Halls","rights":"public-domain"}},{"slug":"god-rest","title":"God Rest You Merry, Gentlemen","artist":"English traditional","key":"Em","meter":"4/4","bpm":90,"group":"christmas","pat":"Em B7|Em B7 Em|Em B7|Em B7 Em|C G|Am B7 Em","verses":["God rest you merry, gentlemen,/Let nothing you dismay,/For Jesus Christ our Saviour/Was born upon this day,/To save us all from Satan's power/When we were gone astray.","In Bethlehem in Jury/This blessed babe was born,/And laid within a manger/Upon this blessed morn,/The which his mother Mary/Nothing did take in scorn.","From God our Heavenly Father/A blessed Angel came,/And unto certain Shepherds/Brought tidings of the same,/How that in Bethlehem was born/The Son of God by name.","Fear not, then said the Angel,/Let nothing you affright,/This day is born a Saviour/Of virtue, power, and might,/So frequently to vanquish all/The friends of Satan quite.","The Shepherds at those tidings/Rejoiced much in mind,/And left their flocks a feeding/In tempest, storm, and wind,/And went to Bethlehem straightway/This blessed babe to find.","But when to Bethlehem they came,/Whereas this infant lay,/They found him in a manger/Where oxen feed on hay,/His mother Mary kneeling/Unto the Lord did pray.","Now to the Lord sing praises,/All you within this place,/And with true love and brotherhood/Each other now embrace,/This holy tide of Christmas/All others doth deface."],"chorus":"O tidings of comfort and joy,/For Jesus Christ our Saviour was born on Christmas day.","cp":"G D Em|C Am B7 Em","credits":{"music":"English traditional","lyrics":"English traditional","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Sandys, Christmas Carols, Ancient and Modern, 1833 · https://en.wikisource.org/wiki/Christmas_Carols,_Ancient_and_Modern/God_Rest_You_Merry,_Gentlemen","rights":"public-domain"}},{"slug":"greensleeves","title":"Greensleeves","artist":"English traditional","key":"Am","meter":"6/8","bpm":88,"group":"folk","pat":"Am C G|Am E7|Am C G|Am E7 Am","verses":["Alas, my love, ye do me wrong/To cast me oft discurteously,/And I have loved you so long,/Delighting in your companie.","I have been readie at your hand/To grant what ever you would crave;/I have both waged life and land,/Your love and good will for to have.","I bought thee kerchers to thy head/That were wrought fine and gallantly;/I kept thee both at boord and bed,/Which cost my purse well favouredly.","I bought thee peticotes of the best,/The cloth so fine as fine might be;/I gave thee jewels for thy chest,/And all this cost I spent on thee.","Thy smock of silke, both faire and white,/With gold embrodered gorgeously;/Thy peticote of sendall right,/And this I bought thee gladly.","Thy girdle of gold so red,/With pearles bedecked sumtuously;/The like no other lasses had,/And yet thou wouldest not love me.","Thy purse, and eke thy gay guilt knives,/Thy pincase, gallant to the eie;/No better wore the burgesse wives,/And yet thou wouldst not love me.","Thy crimson stockings, all of silk,/With golde all wrought above the knee;/Thy pumps, as white as was the milk,/And yet thou wouldst not love me.","Thy gown was of the grassie green,/Thy sleeves of satten hanging by,/Which made thee be our harvest queen,/And yet thou wouldst not love me.","Thy garters fringed with the golde,/And silver aglets hanging by,/Which made thee blithe for to beholde,/And yet thou wouldst not love me.","My gayest gelding I thee gave,/To ride where ever liked thee;/No ladie ever was so brave,/And yet thou wouldst not love me.","My men were clothed all in green,/And they did ever wait on thee;/All this was gallant to be seen,/And yet thou wouldst not love me.","They set thee up, they took thee downe,/They served thee with humilitie;/Thy foote might not once touch the ground,/And yet thou wouldst not love me.","For everie morning, when thou rose,/I sent thee dainties, orderly,/To cheare thy stomack from all woes,/And yet thou wouldst not love me.","Thou couldst desire no earthly thing,/But stil thou hadst it readily;/Thy musicke still to play and sing,/And yet thou wouldst not love me.","And who did pay for all this geare,/That thou didst spend when pleased thee?/Even I that am rejected here,/And thou disdainst to love me.","Wel, I wil pray to God on hie,/That thou my constancie maist see,/And that yet once before I die,/Thou will vouchsafe to love me.","Greensleeves, now farewel, adue!/God I pray to prosper thee;/For I am stil thy lover true,/Come once againe, and love me!"],"chorus":"Greensleeves was all my joy,/Greensleeves was my delight,/Greensleeves was my heart of gold,/And who but Ladie Greensleeves.","cp":"C G|Am E7|C G|Am E7 Am","credits":{"music":"English traditional","lyrics":"English traditional","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Child, English and Scottish Ballads, 1860; Chappell, 1859 (Melodie) · https://www.gutenberg.org/cache/epub/38416/pg38416-images.html","rights":"public-domain"}},{"slug":"auld-lang-syne","title":"Auld Lang Syne","artist":"Robert Burns / Scottish traditional","key":"G","meter":"4/4","bpm":84,"group":"folk","pat":"G D|G C|G D|C D G","verses":["Should auld acquaintance be forgot,/And never brought to mind?/Should auld acquaintance be forgot,/And auld lang syne!","And surely ye'll be your pint-stowp,/And surely I'll be mine;/And we'll tak a cup o' kindness yet,/For auld lang syne.","We twa hae run about the braes,/And pu't the gowans fine;/But we've wander'd mony a weary foot,/Sin auld lang syne.","We twa hae paidlet i' the burn,/Frae mornin' sun till dine;/But seas between us braid hae roar'd,/Sin auld lang syne.","And there's a hand, my trusty feire,/And gie's a hand o' thine;/And we'll tak a right gude-willie waught,/For auld lang syne."],"chorus":"For auld lang syne, my dear,/For auld lang syne,/We'll tak a cup o' kindness yet,/For auld lang syne.","cp":"G D|G C|G D|C D G","credits":{"music":"Scottish traditional","lyrics":"Robert Burns (1759–1796)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Thomson, 1799 · https://blogs.loc.gov/folklife/2013/12/auld-acquaintance-for-the-new-year-burnss-auld-lang-syne/","rights":"public-domain"}},{"slug":"amazing-grace","title":"Amazing Grace","artist":"John Newton / Traditional","key":"G","meter":"3/4","bpm":78,"group":"folk","pat":"G C G|G D|G C G|G D G","verses":["Amazing grace! how sweet the sound,/That saved a wretch like me!/I once was lost, but now am found,/Was blind, but now I see.","'Twas grace that taught my heart to fear,/And grace my fears relieved;/How precious did that grace appear/The hour I first believed!","Through many dangers, toils and snares,/I have already come;/'Tis grace has brought me safe thus far,/And grace will lead me home.","The Lord has promised good to me,/His word my hope secures;/He will my shield and portion be,/As long as life endures.","Yes, when this flesh and heart shall fail,/And mortal life shall cease,/I shall possess, within the veil,/A life of joy and peace.","The earth shall soon dissolve like snow,/The sun forbear to shine;/But God, who called me here below,/Will be forever mine."],"chorus":"","cp":"","credits":{"music":"Traditional (NEW BRITAIN)","lyrics":"John Newton (1725–1807)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Olney Hymns 1779, 1840 edition; Walker 1835 · https://en.wikisource.org/wiki/Olney_Hymns_(1840)/Book_1/Hymn_41","rights":"public-domain"}},{"slug":"danny-boy","title":"Danny Boy","artist":"Frederic Weatherly / Irish traditional","key":"C","meter":"4/4","bpm":74,"group":"folk","pat":"C F|C G|C F|C G C|F C|Am Dm G|C F|C G C","verses":["Oh Danny boy, the pipes, the pipes are calling,/From glen to glen, and down the mountain side./The summer's gone, and all the roses falling,/'Tis you, 'tis you must go and I must bide./But come ye back when summer's in the meadow,/Or when the valley's hushed and white with snow,/'Tis I'll be here in sunshine or in shadow,/Oh Danny boy, oh Danny boy, I love you so!","But when ye come, and all the flowers are dying,/If I am dead, as dead I well may be,/Ye'll come and find the place where I am lying,/And kneel and say an Ave there for me./And I shall hear, though soft you tread above me,/And all my grave will warmer, sweeter be,/For you will bend and tell me that you love me,/And I shall sleep in peace until you come to me."],"chorus":"","cp":"","credits":{"music":"Irish traditional","lyrics":"Frederic Weatherly (1848–1929)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"1913 sheet music · https://digitalcommons.conncoll.edu/sheetmusic/45/","rights":"public-domain"}},{"slug":"home-on-range","title":"Home on the Range","artist":"Brewster Higley / Daniel Kelley","key":"G","meter":"3/4","bpm":88,"group":"folk","pat":"G C|G D|G C|G D G","verses":["Oh, give me a home where the buffalo roam,/Where the deer and the antelope play,/Where seldom is heard a discouraging word,/And the skies are not cloudy all day.","How often at night when the heavens are bright/With the light from the glittering stars,/Have I stood there amazed and asked as I gazed/If their glory exceeds that of ours.","Where the air is so pure, the zephyrs so free,/The breezes so balmy and light,/That I would not exchange my home on the range/For all of the cities so bright.","Oh, I love those wild flowers in this dear land of ours,/The curlew I love to hear scream,/And I love the white rocks and the antelope flocks/That graze on the mountain tops green."],"chorus":"Home, home on the range,/Where the deer and the antelope play,/Where seldom is heard a discouraging word,/And the skies are not cloudy all day.","cp":"G D|G D|G C|G D G","credits":{"music":"Daniel E. Kelley (1845–1905)","lyrics":"Brewster M. Higley (1823–1911)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Lomax, Cowboy Songs, 1910; vier Strophen, Auswahl · https://www.loc.gov/collections/songs-of-america/articles-and-essays/articles-about-songs/home-on-the-range/","rights":"public-domain"}},{"slug":"gedanken-frei","title":"Die Gedanken sind frei","artist":"Traditional","key":"C","meter":"3/4","bpm":100,"group":"german","pat":"C G|G C|C G|G C|F C|G C|F C|G C","verses":["Die Gedanken sind frei,/Wer kann sie erraten?/Sie fliehen vorbei/Wie nächtliche Schatten./Kein Mensch kann sie wissen,/Kein Jäger erschießen/Es bleibet dabei:/Die Gedanken sind frei!","Ich denke, was ich will,/Und was mich beglücket,/Doch alles in der Still',/Und wie es sich schicket./Mein Wunsch und Begehren/Kann niemand verwehren,/Es bleibet dabei:/Die Gedanken sind frei!","Und sperrt man mich ein/Im finsteren Kerker,/Das alles sind rein/Vergebliche Werke;/Denn meine Gedanken/Zerreißen die Schranken/Und Mauern entzwei:/Die Gedanken sind frei!","Drum will ich auf immer/Den Sorgen entsagen/Und will mich auch nimmer/Mit Grillen mehr plagen./Man kann ja im Herzen/Stets lachen und scherzen/Und denken dabei:/Die Gedanken sind frei!","Ich liebe den Wein,/Mein Mädchen vor allen,/Sie tut mir allein/Am besten gefallen./Ich bin nicht alleine/Bei meinem Glas Weine,/Mein Mädchen dabei:/Die Gedanken sind frei!"],"chorus":"","cp":"","credits":{"music":"Traditionell","lyrics":"Traditionell","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Hoffmann von Fallersleben, 1842 · https://de.wikisource.org/wiki/Die_Gedanken_sind_frei","rights":"public-domain"}},{"slug":"mond","title":"Der Mond ist aufgegangen","artist":"Matthias Claudius / Johann Abraham Peter Schulz","key":"G","meter":"4/4","bpm":76,"group":"german","pat":"G D|G C G|D G|G D|G C G|D G","verses":["Der Mond ist aufgegangen,/Die goldnen Sternlein prangen/Am Himmel hell und klar;/Der Wald steht schwarz und schweiget,/Und aus den Wiesen steiget/Der weiße Nebel wunderbar.","Wie ist die Welt so stille,/Und in der Dämmrung Hülle/So traulich und so hold!/Als eine stille Kammer,/Wo ihr des Tages Jammer/Verschlafen und vergessen sollt.","Seht ihr den Mond dort stehen?/Er ist nur halb zu sehen,/Und ist doch rund und schön!/So sind wohl manche Sachen,/Die wir getrost belachen,/Weil unsre Augen sie nicht sehn.","Wir stolzen Menschenkinder/Sind eitel arme Sünder,/Und wissen gar nicht viel;/Wir spinnen Luftgespinste,/Und suchen viele Künste,/Und kommen weiter von dem Ziel.","Gott, laß uns dein Heil schauen,/Auf nichts Vergänglichs trauen,/Nicht Eitelkeit uns freun!/Laß uns einfältig werden,/Und vor dir hier auf Erden/Wie Kinder fromm und fröhlich sein!","Wollst endlich sonder Grämen/Aus dieser Welt uns nehmen/Durch einen sanften Tod!/Und, wenn du uns genommen,/Laß uns in Himmel kommen,/Du unser Herr und unser Gott!","So legt euch denn, ihr Brüder,/In Gottes Namen nieder;/Kalt ist der Abendhauch./Verschon uns, Gott! mit Strafen,/Und laß uns ruhig schlafen!/Und unsern kranken Nachbar auch!"],"chorus":"","cp":"","credits":{"music":"Johann Abraham Peter Schulz (1747–1800)","lyrics":"Matthias Claudius (1740–1815)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Schulz, 1790 · https://meister.igl.uni-freiburg.de/cla_m02.html","rights":"public-domain"}},{"slug":"kein-schoener-land","title":"Kein schöner Land","artist":"Anton Wilhelm von Zuccalmaglio","key":"G","meter":"3/4","bpm":88,"group":"german","pat":"G D|D G|C G|D G|D G","verses":["Kein schöner Land in dieser Zeit/Als hier das unsre weit und breit,/Wo wir uns finden/Wohl unter Linden/Zur Abendzeit.","Da haben wir so manche Stund/Gesessen da in froher Rund/Und taten singen,/Die Lieder klingen/Im Eichengrund.","Dass wir uns hier in diesem Tal/Noch treffen so viel hundertmal,/Gott mag es schenken,/Gott mag es lenken,/Der hat die Gnad.","Jetzt, Brüder, eine gute Nacht!/Der Herr im hohen Himmel wacht;/In seiner Güten/Uns zu behüten/Hat er bedacht."],"chorus":"","cp":"","credits":{"music":"Anton Wilhelm von Zuccalmaglio (1803–1869)","lyrics":"Anton Wilhelm von Zuccalmaglio (1803–1869)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Abendlied, 1840 · https://de.wikisource.org/wiki/Abendlied_(Zuccalmaglio)","rights":"public-domain"}},{"slug":"muss-i-denn","title":"Muss i denn","artist":"Friedrich Silcher / traditional","key":"G","meter":"4/4","bpm":104,"group":"german","pat":"G D|D G|G D|D G|C G|D G|G D|D G","verses":["Muss i denn, muss i denn/Zum Städtele naus, Städtele naus,/Und du, mein Schatz, bleibst hier?/Wenn i komm, wenn i komm,/Wenn i wiederum komm, wiederum komm,/Kehr i ein, mein Schatz, bei dir./Kann i gleich nicht allweil bei dir sein,/Han i doch mei Freud an dir.","Wie du weinst, wie du weinst,/Dass i wandere muss, wandere muss,/Wie wenn d' Lieb jetzt wär vorbei!/Sind au drauß, sind au drauß/Der Mädele viel, Mädele viel,/Lieber Schatz, i bleib dir treu./Denk du net, wenn i a andre seh,/No sei mei Lieb vorbei.","Übers Jahr, übers Jahr,/Wenn mer Träubele schneid't, Träubele schneid't,/Stell i hier mi wieder ein./Bin i dann, bin i dann/Dein Schätzele noch, Schätzele noch,/So soll die Hochzeit sein./Übers Jahr, da ist mei Zeit vorbei,/Da g'hör i mein und dein."],"chorus":"","cp":"","credits":{"music":"Traditionell; Friedrich Silcher (1789–1860)","lyrics":"Traditionell","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Silcher, 1827, Edition A, Dialekt normalisiert · https://uni-freiburg.de/liederlexikon/lieder/muss-i-denn-muss-i-denn-zum-staedtele-naus/editiona/","rights":"public-domain"}},{"slug":"alle-voegel","title":"Alle Vögel sind schon da","artist":"August Heinrich Hoffmann von Fallersleben / Traditional","key":"C","meter":"4/4","bpm":108,"group":"german","pat":"C G C|G C|C F|C G|C F|G C","verses":["Alle Vögel sind schon da,/Alle Vögel, alle!/Welch ein Singen, Musiziern,/Pfeifen, Zwitschern, Tirelirn!/Frühling will nun einmarschiern,/Kommt mit Sang und Schalle.","Wie sie alle lustig sind,/Flink und froh sich regen!/Amsel, Drossel, Fink und Star/Und die ganze Vogelschar/Wünschet dir ein frohes Jahr,/Lauter Heil und Segen.","Was sie uns verkündet nun,/Nehmen wir zu Herzen:/Wir auch wollen lustig sein,/Lustig wie die Vögelein,/Hier und dort, feldaus, feldein,/Singen, springen, scherzen."],"chorus":"","cp":"","credits":{"music":"Traditionell","lyrics":"August Heinrich Hoffmann von Fallersleben (1798–1874)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"1844, Edition C · https://uni-freiburg.de/liederlexikon/lieder/alle-voegel-sind-schon-da/editionc/","rights":"public-domain"}},{"slug":"ode-freude","title":"Ode an die Freude (Hauptthema)","artist":"Friedrich Schiller / Ludwig van Beethoven","key":"D","meter":"4/4","bpm":92,"group":"classical","pat":"D A|D A D|D A|D A D|A D|A D|D A|D A D","verses":["Freude, schöner Götterfunken,/Tochter aus Elysium,/Wir betreten feuertrunken,/Himmlische, dein Heiligtum!/Deine Zauber binden wieder,/Was die Mode streng geteilt;/Alle Menschen werden Brüder,/Wo dein sanfter Flügel weilt.","Wem der große Wurf gelungen,/Eines Freundes Freund zu sein,/Wer ein holdes Weib errungen,/Mische seinen Jubel ein!/Ja, wer auch nur eine Seele/Sein nennt auf dem Erdenrund!/Und wer's nie gekonnt, der stehle/Weinend sich aus diesem Bund!","Freude trinken alle Wesen/An den Brüsten der Natur;/Alle Guten, alle Bösen/Folgen ihrer Rosenspur./Küsse gab sie uns und Reben,/Einen Freund, geprüft im Tod;/Wollust ward dem Wurm gegeben,/Und der Cherub steht vor Gott."],"chorus":"","cp":"","credits":{"music":"Ludwig van Beethoven (1770–1827)","lyrics":"Friedrich Schiller (1759–1805)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Symphonie Nr. 9, 1824; Hauptthema, drei Strophen · https://imslp.org/wiki/Symphony_No.9_(Beethoven,_Ludwig_van)","rights":"public-domain"}},{"slug":"brahms-lullaby","title":"Guten Abend, gut Nacht","artist":"Johannes Brahms / Traditional","key":"G","meter":"3/4","bpm":72,"group":"classical","pat":"G D|G|G D|G|C G|D G|C G|D G","verses":["Guten Abend, gut Nacht,/Mit Rosen bedacht,/Mit Näglein besteckt,/Schlupf unter die Deck./Morgen früh, wenn Gott will,/Wirst du wieder geweckt./Morgen früh, wenn Gott will,/Wirst du wieder geweckt.","Guten Abend, gut Nacht,/Von Englein bewacht,/Die zeigen im Traum/Dir Christkindleins Baum./Schlaf nun selig und süß,/Schau im Traum's Paradies./Schlaf nun selig und süß,/Schau im Traum's Paradies."],"chorus":"","cp":"","credits":{"music":"Johannes Brahms (1833–1897)","lyrics":"Traditionell; Georg Scherer (1824–1909), 2. Strophe","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"Op. 49/4, 1868 · https://imslp.org/wiki/5_Lieder,_Op.49_(Brahms,_Johannes)","rights":"public-domain"}},{"slug":"heidenroeslein","title":"Heidenröslein","artist":"Johann Wolfgang von Goethe / Franz Schubert","key":"G","meter":"2/4","bpm":100,"group":"classical","pat":"G D G|G D|G D G|C G|D G|G D G|C D G","verses":["Sah ein Knab ein Röslein stehn,/Röslein auf der Heiden,/War so jung und morgenschön,/Lief er schnell, es nah zu sehn,/Sah's mit vielen Freuden./Röslein, Röslein, Röslein rot,/Röslein auf der Heiden.","Knabe sprach: Ich breche dich,/Röslein auf der Heiden!/Röslein sprach: Ich steche dich,/Dass du ewig denkst an mich,/Und ich will's nicht leiden./Röslein, Röslein, Röslein rot,/Röslein auf der Heiden.","Und der wilde Knabe brach's/Röslein auf der Heiden;/Röslein wehrte sich und stach,/Half ihm doch kein Weh und Ach,/Musst es eben leiden./Röslein, Röslein, Röslein rot,/Röslein auf der Heiden."],"chorus":"","cp":"","credits":{"music":"Franz Schubert (1797–1828)","lyrics":"Johann Wolfgang von Goethe (1749–1832)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"D257, 1815 · https://imslp.org/wiki/Heidenr%C3%B6slein,_D.257_(Schubert,_Franz)","rights":"public-domain"}},{"slug":"forelle","title":"Die Forelle","artist":"Christian Friedrich Daniel Schubart / Franz Schubert","key":"D","meter":"2/4","bpm":100,"group":"classical","pat":"D A|D A D|D G|A D|D A|D A D|G D|A D","verses":["In einem Bächlein helle,/Da schoss in froher Eil/Die launische Forelle/Vorüber wie ein Pfeil./Ich stand an dem Gestade/Und sah in süßer Ruh/Des muntern Fischleins Bade/Im klaren Bächlein zu.","Ein Fischer mit der Rute/Wohl an dem Ufer stand,/Und sah's mit kaltem Blute,/Wie sich das Fischlein wand./So lang dem Wasser Helle,/So dacht ich, nicht gebricht,/So fängt er die Forelle/Mit seiner Angel nicht.","Doch endlich ward dem Diebe/Die Zeit zu lang. Er macht/Das Bächlein tückisch trübe,/Und eh ich es gedacht,/So zuckte seine Rute,/Das Fischlein zappelt dran,/Und ich mit regem Blute/Sah die Betrogne an."],"chorus":"","cp":"","credits":{"music":"Franz Schubert (1797–1828)","lyrics":"Christian Friedrich Daniel Schubart (1739–1791)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"D550, 1817 · https://imslp.org/wiki/Die_Forelle,_D.550_(Schubert,_Franz)","rights":"public-domain"}},{"slug":"komm-mai","title":"Komm, lieber Mai","artist":"Christian Adolf Overbeck / Wolfgang Amadeus Mozart","key":"F","meter":"6/8","bpm":94,"group":"classical","pat":"F C|F C F|F C|F C F|C F|C G C|F Bb|F C F","verses":["Komm, lieber Mai, und mache/Die Bäume wieder grün,/Und lass mir an dem Bache/Die kleinen Veilchen blühn!/Wie möcht ich doch so gerne/Ein Veilchen wieder sehn,/Ach, lieber Mai, wie gerne/Einmal spazieren gehn!","Zwar Wintertage haben/Wohl auch der Freuden viel;/Man kann im Schnee eins traben/Und treibt manch Abendspiel,/Baut Häuserchen von Karten,/Spielt Blindekuh und Pfand;/Auch gibt's wohl Schlittenfahrten/Aufs liebe freie Land.","Ach, wenn's doch erst gelinder/Und grüner draußen wär!/Komm, lieber Mai, wir Kinder,/Wir bitten gar zu sehr!/O komm und bring vor allen/Uns viele Veilchen mit,/Bring auch viel Nachtigallen/Und schöne Kuckucks mit!"],"chorus":"","cp":"","credits":{"music":"Wolfgang Amadeus Mozart (1756–1791)","lyrics":"Christian Adolf Overbeck (1755–1821)","arrangement":"RubiChord – vereinfachte historische Begleitakkorde","source":"K596, 1791, drei Strophen · https://imslp.org/wiki/Sehnsucht_nach_dem_Fr%C3%BChling,_K.596_(Mozart,_Wolfgang_Amadeus)","rights":"public-domain"}}];
+function starterSong(def) {
+ const id='starter-song-'+def.slug, sections=[];
+ function section(text,pattern,type,label){
+  const prefix=id+'-s'+sections.length;
+  const patterns=pattern.split('|');
+  const lines=text.split('/').map((text,i)=>{
+   const lid=prefix+'-l'+i, words=[...text.matchAll(/\S+/g)];
+   const cs=patterns[i%patterns.length].split(' ');
+   return {id:lid,text,chords:cs.map((chord,j)=>({id:lid+'-c'+j,chord,charIndex:j===0?0:(words[Math.floor(j*words.length/cs.length)]?.index||0)}))};
+  });
+  sections.push({id:prefix,type,label,lines});
+ }
+ def.verses.forEach((v,i)=>{section(v,def.pat,'Verse','Verse '+(i+1));if(def.chorus)section(def.chorus,def.cp,'Chorus','Chorus');});
+ const folderId='starter-'+def.group;
+ return {id,title:def.title,artist:def.artist,key:def.key,meter:def.meter,bpm:def.bpm,createdAt:'2020-01-01T00:00:00.000Z',
+  bundledId:def.slug,credits:{...def.credits},notes:'Gemeinfreie historische Vorlage; vereinfachte Begleitakkorde (keine Originalpartitur).',history:[],sections,folderId,folderIds:[folderId]};
+}
+function ensureStarterGroup(id){
+ const def=STARTER_GROUPS.find(g=>g.id===id);
+ if(!def||folders.some(f=>f.id===id))return;
+ folders.push({...def});
+}
+function appendStarterSongs(){
+ let count=0;
+ for(const def of STARTER_DEFS){
+  const sample=starterSong(def);
+  if(songs.some(s=>s.id===sample.id))continue;
+  ensureStarterGroup(sample.folderId);
+  songs.push(sample);count++;
+ }
+ return count;
+}
+function initStarterLibrary(){
+ if(typeof rcFallback!=='undefined' && rcFallback)return;
+ if(rcStore.getItem(STARTER_KEY))return;
+ const fresh=rcStore.getItem(STORAGE_KEY)===null && rcStore.getItem(FOLDERS_KEY)===null;
+ const own=folders.find(f=>f.id==='starter-own'||f.defaultOwn===true||f.name.trim().toLowerCase()==='eigene');
+ if(own){if(!own.defaultOwn){own.defaultOwn=true;saveFolders();}}
+ else {ensureStarterGroup('starter-own');saveFolders();}
+ if(fresh){appendStarterSongs();saveFolders();saveSongs();}
+ rcStore.setItem(STARTER_KEY,fresh?'auto':'1');
+}
+function restoreStarterSongs(){
+ if(!confirm('Fehlende historische Beispielsongs ergänzen? Vorhandene Songs und Zuordnungen bleiben unverändert.'))return;
+ const count=appendStarterSongs();
+ if(count){saveFolders();saveSongs();}
+ rcStore.setItem(STARTER_KEY,'1');
+ renderSongList();toast(count?count+' Beispielsongs ergänzt.':'Alle 20 Beispielsongs sind bereits vorhanden.');
+}
 
 function loadFolders() {
   try { folders = JSON.parse(rcStore.getItem(FOLDERS_KEY)) || []; } catch { folders = []; }
@@ -1781,7 +1915,7 @@ function closeFolderEditModal() {
 
 function deleteFolder(id) {
   folders = folders.filter(f => f.id !== id);
-  songs.forEach(s => { if (s.folderId === id) s.folderId = null; });
+  songs.forEach(s => { if (songFolderIds(s).includes(id)) setSongFolders(s,songFolderIds(s).filter(x=>x!==id)); });
   saveFolders();
   saveSongs();
   renderSongList();
@@ -1796,28 +1930,38 @@ function toggleFolder(id) {
 }
 
 function showMoveFolderModal(songId) {
-  movingSongId = songId;
-  const list = document.getElementById('moveFolderList');
-  let html = '<button class="row-btn" onclick="moveSongToFolder(null)">' + ic('close') + '<span>Kein Ordner</span></button>';
-  folders.forEach(f => {
-    html += '<button class="row-btn" onclick="moveSongToFolder(\''+f.id+'\')">' + ic('folder') + '<span>' + esc(f.name) + '</span></button>';
-  });
-  list.innerHTML = html;
+  const song=getSong(songId);if(!song)return;
+  movingSongId=songId;
+  pendingFolderIds=new Set(songFolderIds(song).filter(id=>folders.some(f=>f.id===id)));
+  renderFolderSelection();
   document.getElementById('moveFolderModal').classList.add('visible');
 }
-
-function closeMoveFolderModal() {
-  document.getElementById('moveFolderModal').classList.remove('visible');
-  movingSongId = null;
+function renderFolderSelection(){
+  const list=document.getElementById('moveFolderList');
+  list.replaceChildren();
+  if(!folders.length)list.textContent='Noch keine Ordner. Lege im Katalog einen Ordner an.';
+  for(const folder of folders){
+    const row=document.createElement('label');row.className='row-btn folder-choice';
+    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=pendingFolderIds.has(folder.id);
+    checkbox.addEventListener('change',()=>{if(checkbox.checked)pendingFolderIds.add(folder.id);else pendingFolderIds.delete(folder.id);updateFolderSelectionCount();});
+    const label=document.createElement('span');label.textContent=folder.name;
+    row.append(checkbox,label);list.append(row);
+  }
+  updateFolderSelectionCount();
 }
-
-function moveSongToFolder(folderId) {
-  const song = songs.find(s => s.id === movingSongId);
-  if (song) { song.folderId = folderId || null; saveSongs(); }
-  closeMoveFolderModal();
-  renderSongList();
-  const target = folders.find(f => f.id === folderId);
-  toast(target ? 'Verschoben nach \u201e' + target.name + '\u201c' : 'Aus dem Ordner entfernt');
+function updateFolderSelectionCount(){
+  document.getElementById('moveFolderCount').textContent=pendingFolderIds.size?pendingFolderIds.size+' Ordner zugeordnet':'Keinem Ordner zugeordnet';
+}
+function clearFolderSelection(){pendingFolderIds.clear();renderFolderSelection();}
+function closeMoveFolderModal(){
+  document.getElementById('moveFolderModal').classList.remove('visible');movingSongId=null;pendingFolderIds.clear();
+}
+function applyFolderSelection(){
+  const song=getSong(movingSongId);if(!song)return;
+  const previous={folderIds:song.folderIds,folderId:song.folderId};
+  setSongFolders(song,[...pendingFolderIds].filter(id=>folders.some(f=>f.id===id)));
+  try{saveSongs();}catch(e){if(previous.folderIds===undefined)delete song.folderIds;else song.folderIds=previous.folderIds;if(previous.folderId===undefined)delete song.folderId;else song.folderId=previous.folderId;toast('Ordnerzuordnung konnte nicht gespeichert werden.');return;}
+  closeMoveFolderModal();renderSongList();toast('Ordnerzuordnung gespeichert');
 }
 
 // ===== CHORD HISTORY (recent + frequency) =====
@@ -2264,8 +2408,9 @@ function openSongMenu(id) {
   if (!song) return;
   openActionSheet(song.title, [
     { icon: 'jam', label: 'Jam mit diesem Song', run: () => openJamWithSong(id) },
-    { icon: 'image', label: hasImage(song) ? 'Eigenes Bild \u00e4ndern' : 'Eigenes Bild hinzuf\u00fcgen', run: () => openImageMenu(id) },
-    { icon: 'folder', label: 'In Ordner verschieben', run: () => showMoveFolderModal(id) },
+    ...(!song.bundledId?[{ icon: 'image', label: hasImage(song) ? 'Eigenes Bild \u00e4ndern' : 'Eigenes Bild hinzuf\u00fcgen', run: () => openImageMenu(id) }]:[]),
+    { icon: 'info', label: 'Credits', run: () => openCredits(id) },
+    { icon: 'folder', label: 'Ordner zuordnen', run: () => showMoveFolderModal(id) },
     { icon: 'copy', label: 'Duplizieren', run: () => { duplicateSong(id); toast('Kopie erstellt'); } },
     { icon: 'print', label: 'Drucken oder als PDF sichern', run: () => printSong(id) },
     { icon: 'export', label: 'Exportieren (.chord.json)', run: () => exportSong(id) },
@@ -2480,6 +2625,7 @@ function renderSongTileBtn() {
   if (song) byId('songTileBtn').innerHTML = songTile(song) + ic('pencil');
 }
 function openImageMenu(id) {
+  if(getSong(id)?.bundledId){toast('Bitte zuerst eine eigene Kopie bearbeiten.');return;}
   const song = getSong(id);
   if (!song) return;
   imageSongId = id;
@@ -2806,7 +2952,7 @@ function renderSongList() {
   const folderState = getFolderState();
   // Render folders
   folders.forEach(f => {
-    const folderSongs = sortSongs(songs.filter(s => s.folderId === f.id));
+    const folderSongs = sortSongs(songs.filter(s => songFolderIds(s).includes(f.id)));
     const collapsed = !!folderState[f.id];
     html += '<div class="folder-card' + (collapsed ? ' collapsed' : '') + '" data-folder-id="'+f.id+'">' +
       '<div class="folder-header" onclick="toggleFolder(\''+f.id+'\')">' + ic('folder') +
@@ -2815,13 +2961,13 @@ function renderSongList() {
       '<span class="folder-toggle">' + ic('down') + '</span>' +
       '<button class="icon-btn" onclick="event.stopPropagation();openFolderMenu(\''+f.id+'\')" aria-label="Aktionen f\u00fcr Ordner ' + esc(f.name) + '">' + ic('more') + '</button>' +
       '</div>' +
-      '<div class="folder-body">' + (folderSongs.length ? renderStack(folderSongs) : '<div class="folder-empty">Noch leer. Songs \u00fcber ihr Men\u00fc hierher verschieben.</div>') + '</div>' +
+      '<div class="folder-body">' + (folderSongs.length ? renderStack(folderSongs) : '<div class="folder-empty">Noch leer. Songs über ihr Menü zuordnen.</div>') + '</div>' +
       '</div>';
   });
 
   // Songs without folder
-  const loose = sortSongs(songs.filter(s => !s.folderId || !folders.find(f => f.id === s.folderId)));
-  if (loose.length) html += (folders.length ? '<h2 class="known-title">Ohne Ordner</h2>' : '') + renderStack(loose);
+  const loose = sortSongs(songs.filter(s => !songFolderIds(s).some(id=>folders.some(f=>f.id===id))));
+  html += '<h2 class="known-title">Ohne Ordner ('+loose.length+')</h2>' + (loose.length?renderStack(loose):'<div class="folder-empty">Keine Songs ohne Ordner.</div>');
   c.innerHTML = html + total;
 }
 
@@ -2832,6 +2978,7 @@ function createNewSong() {
   const song = { id: uid(), title: 'Neuer Song', key: 'C', bpm: null,
     createdAt: new Date().toISOString(), notes: '', history: [], sections: [] };
   addHistory(song, 'Erstellt');
+  if(typeof assignOwnFolder==='function')assignOwnFolder(song);
   songs.unshift(song);
   saveSongs();
   showSong(song.id);
@@ -2877,6 +3024,7 @@ function duplicateSong(id) {
   if (!orig) return;
   const copy = JSON.parse(JSON.stringify(orig));
   copy.id = uid();
+  if(copy.bundledId){delete copy.bundledId;copy.credits={...copy.credits,arrangement:(copy.credits?.arrangement||'')+'; eigene bearbeitbare Kopie',rights:'unknown'};assignOwnFolder(copy);}
   copy.title += ' (Kopie)';
   copy.createdAt = new Date().toISOString();
   copy.sections.forEach(sec => { sec.id = uid(); sec.lines.forEach(ln => { ln.id = uid(); ln.chords.forEach(ch => ch.id = uid()); }); });
@@ -3190,6 +3338,9 @@ function renderSongPage() {
   if (ed) { renderEditorHint(); drawEditor(); }
   else byId('songSheet').innerHTML = song.sections.length ? renderReadonlyChordView(song)
     : '<div class="empty-state">Dieser Song hat noch keinen Text. Tippe auf \u201eEditieren\u201c.</div>';
+  const creditsLine=byId('songCreditsLine');
+  const summary=typeof creditsSummary==='function'?creditsSummary(song):'';
+  if(creditsLine){creditsLine.textContent=summary;creditsLine.hidden=!summary;}
   renderSongDock();
 }
 // Nach Aenderungen am Song von aussen (Tonart, Rueckgaengig): Dokument neu aufbauen
@@ -3214,7 +3365,7 @@ function renderSongDock() {
   if (ed) { renderEditorDock(); return; }
   const old = byId('dockOpts')?.scrollTop || 0, focus = document.activeElement?.closest?.('#dockOpts')?.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   dock.innerHTML = '<button type="button" class="dock-sum" aria-expanded="' + dockOpen + '" aria-controls="dockOpts" onclick="toggleDockOptions()"><span id="dockSum"></span>' + ic('down') + '</button>' +
-    '<div class="dock-cta"><button class="btn" onclick="showPlayScreen()">' + ic('play') + 'Abspielen</button><button class="btn quiet" onclick="startSongEditing()">Editieren</button></div>' +
+    '<div class="dock-cta"><button class="btn" onclick="showPlayScreen()">' + ic('play') + 'Abspielen</button><button class="btn quiet" onclick="startSongEditing()">'+(song.bundledId?'Kopie bearbeiten':'Editieren')+'</button></div>' +
     '<div class="dock-opts pl-sheet-body" id="dockOpts"' + (dockOpen ? '' : ' hidden') + '>' + playbackOptionsHtml(false) + '</div>';
   if (!window.matchMedia(DOCK_SIDE).matches) dock.insertBefore(byId('dockOpts'), dock.children[1]);
   const opts = byId('dockOpts');
@@ -3234,10 +3385,11 @@ function updateSongDock() {
   updateSoundLenUi();
 }
 // --- Editor: Beginn, Ende, Speichern ---
-const EDIT_FIELDS = ['title', 'artist', 'notes', 'bpm', 'meter', 'chordEvery', 'chordSec', 'scrollSpeed', 'lineBars'];
+const EDIT_FIELDS = ['title', 'artist', 'notes', 'bpm', 'meter', 'chordEvery', 'chordSec', 'scrollSpeed', 'lineBars', 'credits'];
 function startSongEditing(typing) {
   const song = getSong(currentSongId);
   if (!song || ed) return;
+  if(song.bundledId){duplicateSong(song.id);startSongEditing(typing);return;}
   const start = { state: songEditState(song), fields: JSON.stringify(EDIT_FIELDS.filter(k => song[k] !== undefined).map(k => [k, song[k]])) };
   ed = { doc: null, cur: 0, sel: null, kbd: false, root: null, panel: '', timer: 0, playing: null, start };
   loadEditor();
@@ -4117,6 +4269,7 @@ function openReview(raw, meta, suggested) {
   const src = cleanChordSource(raw);
   const pick = k => (meta && meta[k]) || src[k] || (suggested && suggested[k]) || '';
   rv = { items: markDoubts(itemizeSong(src.text, src.adsAt)), editing:null, now:null, tabLines:src.tabLines, image:pick('image') };
+  rv.credits = typeof normalizeCredits==='function' ? normalizeCredits({...src.credits,...meta?.credits}) : undefined;
   document.getElementById('rvTitle').value = pick('title');
   document.getElementById('rvArtist').value = unifyArtist(pick('artist'));
   document.getElementById('rvCapo').value = pick('capo') || '';
@@ -4415,7 +4568,7 @@ function reviewNextDoubt() {
 
 function reviewMeta() {
   const val = id => document.getElementById(id).value.trim();
-  return { title: val('rvTitle'), artist: unifyArtist(val('rvArtist')), key: val('rvKey'), capo: parseInt(val('rvCapo')) || 0, image: rv && rv.image || '' };
+  return { credits:rv?.credits, title: val('rvTitle'), artist: unifyArtist(val('rvArtist')), key: val('rvKey'), capo: parseInt(val('rvCapo')) || 0, image: rv && rv.image || '' };
 }
 // Zurueck zum Textfeld, mit allen bisherigen Aenderungen
 function reviewToText() {
@@ -4664,6 +4817,7 @@ function cleanChordSource(raw) {
       const k = d[1].toLowerCase(), v = d[2];
       if (k === 'title' || k === 't') out.title = v;
       else if (k === 'artist' || k === 'subtitle' || k === 'st') out.artist = out.artist || v;
+      else if (['composer','lyricist','arranger','copyright'].includes(k)) {out.credits=out.credits||{rights:'unknown'};out.credits[{composer:'music',lyricist:'lyrics',arranger:'arrangement',copyright:'copyright'}[k]]=v;}
       else if (k === 'key') out.key = normKey(v);
       else if (k === 'capo') out.capo = parseInt(v) || 0;
       else if (k === 'soc' || k === 'start_of_chorus' || k === 'chorus') return ['[' + (v || 'Chorus') + ']'];
@@ -4770,8 +4924,10 @@ function sectionsFromItems(items) {
 function createImportedSong(meta, sections) {
   const notes = meta.capo ? 'Kapo ' + meta.capo : '';
   const song = { id: uid(), title: meta.title || 'Importierter Song', artist: meta.artist || '', key: meta.key || 'C', bpm: null, notes, createdAt: new Date().toISOString(), history: [], sections };
+  if(typeof normalizeCredits==='function'&&normalizeCredits(meta.credits))song.credits=normalizeCredits(meta.credits);
   if (meta.image) song.image = meta.image;
   addHistory(song, 'Importiert', '');
+  if(typeof assignOwnFolder==='function')assignOwnFolder(song);
   songs.unshift(song);
   try { saveSongs(); }
   catch { songs.shift(); toast('Lokaler Speicher voll. Bitte Bild entfernen oder zuerst ein Backup erstellen.'); return false; }
@@ -4795,7 +4951,9 @@ function importChordJson(event) {
       if (data.type === 'rubichord-backup') { closeImportModal(); openStorageView(); await rcRestoreBackup(data); return; }
       if(data.type==='rubichord-song'&&data.version===1){await importSingleSong(data.song);saveSongs();closeImportModal();showSongList();return;}
       if (data.type === 'songbook-export' && Array.isArray(data.songs)) {
-        for (const s of data.songs) await importSingleSong(s);
+        const folderMap=mergeImportedFolders(data.folders);
+        for (const s of data.songs) await importSingleSong(s,folderMap);
+        saveFolders();
       } else if (data.id && data.title && data.sections) {
         await importSingleSong(data);
       } else { alert('Ung\u00fcltiges Dateiformat.'); }
@@ -4806,18 +4964,20 @@ function importChordJson(event) {
   event.target.value = '';
 }
 
-async function importSingleSong(songData) {
+async function importSingleSong(songData, folderMap) {
   songData = await rcSanitizeSong(songData);
+  prepareImportedFolders(songData,folderMap);
   return new Promise(resolve => {
     const existing = songs.find(s => s.id === songData.id);
     if (existing) {
       document.getElementById('conflictModalText').textContent = '\u201e'+songData.title+'\u201c existiert bereits.';
       document.getElementById('conflictModal').classList.add('visible');
       conflictResolve = (action) => {
-        if (action === 'replace') Object.assign(existing, songData);
+        if (action === 'replace' && !existing.bundledId) Object.assign(existing, songData);
+        else if(action==='replace' && existing.bundledId){toast('Originalvorlage bleibt unverändert. Bitte Kopie wählen.');}
         else if (action === 'copy') {
           const copy = JSON.parse(JSON.stringify(songData));
-          copy.id = uid(); copy.title += ' (Import)';
+          copy.id = uid(); delete copy.bundledId; copy.title += ' (Import)';
           songs.unshift(copy);
         }
         resolve();
@@ -7988,6 +8148,7 @@ function createSongFromJam() {
   // Preserve custom definitions if the progression includes a saved grip.
   for(const name of new Set(sequence))if(typeof gripAttachToSong==='function')gripAttachToSong(song,name);
   addHistory(song,'Erstellt','Aus Jam Board · '+sequence.length+' Akkorde');
+  if(typeof assignOwnFolder==='function')assignOwnFolder(song);
   songs.unshift(song);
   try{saveSongs();}catch(_){songs.shift();toast('Song konnte nicht gespeichert werden. Die Akkordfolge bleibt erhalten.');return;}
   showSong(song.id);
@@ -8182,6 +8343,7 @@ document.addEventListener('keydown', event => {
 // ===============================================
 loadSongs();
 loadFolders();
+initStarterLibrary();
 loadChordHistory();
 initDarkMode();
 initChordGrayscale();
@@ -8796,7 +8958,8 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
       }]
     };
     if (typeof songs !== 'undefined' && Array.isArray(songs) && typeof saveSongs === 'function') {
-      songs.unshift(song);
+      if(typeof assignOwnFolder==='function')assignOwnFolder(song);
+  songs.unshift(song);
       saveSongs();
       jr_log('saved as song', song.id, 'withText=', !!transcribed);
       if (typeof showSong === 'function') {

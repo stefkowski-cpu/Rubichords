@@ -1,4 +1,4 @@
-# RubiChord · 0.5.0 (interne Entwicklungsversion)
+# RubiChord · 0.6.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -68,3 +68,8 @@ Manifest geprüft. Quellen und Lizenzhinweise: [audio/ATTRIBUTION.md](audio/ATTR
 Kommerzielle Weiterverbreitung sämtlicher Assets ist vor dem Release abschließend
 zu verifizieren. Kein öffentliches Release. [Checkliste](COMMERCIAL_CHECKLIST.md)
 und [rechtliche Entwürfe](LEGAL.md).
+
+
+### 0.6.0 – Starter-Katalog, Ordner und Credits
+Songs können in beliebig vielen Ordnern oder ohne Ordner abgelegt werden. Eigene wird einmalig leer eingerichtet und kann umbenannt oder entfernt werden. Neue Songs werden dort zugeordnet, sofern der Ordner existiert. Das Löschen eines Ordners löscht keine Songs. Alte Einzelordner bleiben kompatibel. Strukturierte optionale Credits (inklusive ChordPro-Metadaten).
+20 historische Beispielvorlagen bei frischer Einrichtung, in vier Ordnern, Quellen in SONG_LICENSES.md. Bestehende Bibliotheken bleiben erhalten; fehlende Vorlagen können bewusst über Einstellungen ergänzt werden. Vorlagen-Credits sind schreibgeschützt, Editieren erzeugt eine eigene Kopie.

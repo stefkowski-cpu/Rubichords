@@ -23,7 +23,17 @@ async function rcSanitizeSong(s){
   const result={id:rcId(s.id),title:rcText(s.title,300)||'Importierter Song',artist:rcText(s.artist,300),key:ALL_KEYS.includes(s.key)?s.key:'C',
     bpm: Number.isFinite(s.bpm)&&s.bpm>0?s.bpm:null,createdAt:Number.isFinite(Date.parse(s.createdAt))?new Date(s.createdAt).toISOString():new Date().toISOString(),
     notes:rcText(s.notes),sections,history:Array.isArray(s.history)?s.history.slice(-100).filter(x=>x&&typeof x==='object').map(h=>({timestamp:rcText(h.timestamp,50),category:rcText(h.category,200),detail:rcText(h.detail,1000)})):[]};
-  if(rcSafeId(s.folderId))result.folderId=s.folderId;
+  if(Array.isArray(s.folderIds)){result.folderIds=[...new Set(s.folderIds.filter(rcSafeId))];result.folderId=result.folderIds[0]||null;}
+  else if(Object.prototype.hasOwnProperty.call(s,'folderId'))result.folderId=rcSafeId(s.folderId)?s.folderId:null;
+  if(typeof normalizeCredits==='function'&&normalizeCredits(s.credits))result.credits=normalizeCredits(s.credits);
+  if(typeof STARTER_DEFS!=='undefined'&&STARTER_DEFS.some(d=>d.slug===s.bundledId&&s.id==='starter-song-'+d.slug)){
+    const def=STARTER_DEFS.find(d=>d.slug===s.bundledId);
+    const original=starterSong(def);
+    const musical=sections=>JSON.stringify(sections.map(sec=>({type:sec.type,label:sec.label,lines:sec.lines.map(l=>({text:l.text,chords:l.chords.map(c=>[c.chord,c.charIndex])}))})));
+    if(musical(result.sections)===musical(original.sections)&&s.title===original.title&&s.artist===original.artist&&s.key===original.key){
+      result.bundledId=def.slug;result.credits=original.credits;
+    }
+  }
   if(typeof s.favorite==='boolean')result.favorite=s.favorite;
   if(typeof s.meter==='string'&&/^\d{1,2}\/\d{1,2}$/.test(s.meter))result.meter=s.meter;
   for(const key of ['lineBars','scrollSpeed','chordSec'])if(Number.isFinite(s[key])&&s[key]>0)result[key]=s[key];
@@ -91,7 +101,11 @@ async function rcValidateBackup(data){
   if(new Set(cleaned.map(s=>s.id)).size!==cleaned.length)throw Error('Doppelte Song-ID');
   next[STORAGE_KEY]=JSON.stringify(cleaned);
   const ff=parse(FOLDERS_KEY,[]);if(!Array.isArray(ff))throw Error('Ordner ungültig');
-  next[FOLDERS_KEY]=JSON.stringify(ff.filter(f=>f&&rcSafeId(f.id)).map(f=>({id:f.id,name:rcText(f.name,160),color:/^#[0-9a-f]{6}$/i.test(f.color)?f.color:'#0f3460'})));
+  next[FOLDERS_KEY]=JSON.stringify(ff.filter(f=>f&&rcSafeId(f.id)).map(f=>({id:f.id,name:rcText(f.name,160),color:/^#[0-9a-f]{6}$/i.test(f.color)?f.color:'#0f3460',...(f.defaultOwn===true?{defaultOwn:true}:{})})));
+  const validFolders=new Set(JSON.parse(next[FOLDERS_KEY]).map(f=>f.id));
+  for(const s of cleaned){if(Array.isArray(s.folderIds)){s.folderIds=s.folderIds.filter(id=>validFolders.has(id));s.folderId=s.folderIds[0]||null;}else if(s.folderId&&!validFolders.has(s.folderId))s.folderId=null;}
+  next[STORAGE_KEY]=JSON.stringify(cleaned);
+  next.rubichord_starter_v1='1';
   const gg=parse(GRIP_STORAGE,[]);if(!Array.isArray(gg))throw Error('Griffe ungültig');next[GRIP_STORAGE]=JSON.stringify(gg.filter(validGrip).map(rcGrip));
   const cc=parse('rubichord_chordColors',{}),colors={...DEFAULT_CHORD_COLORS};
   for(const k of Object.keys(colors))if(/^#[0-9a-f]{6}$/i.test(cc?.[k]))colors[k]=cc[k];
@@ -206,9 +220,10 @@ function rcMergeLibrary(current,staged,media,strategy){
   else{const id=uid();ff.push({...f,id});folderMap.set(f.id,id);}
  }
  for(const s of read(staged.next,STORAGE_KEY)){
-  if(s.folderId&&folderMap.has(s.folderId))s.folderId=folderMap.get(s.folderId);
+  if(Array.isArray(s.folderIds)){s.folderIds=[...new Set(s.folderIds.map(id=>folderMap.get(id)||id).filter(id=>ff.some(f=>f.id===id)))];s.folderId=s.folderIds[0]||null;}
+  else if(s.folderId&&folderMap.has(s.folderId))s.folderId=folderMap.get(s.folderId);
   const i=ss.findIndex(x=>x.id===s.id);
-  if(i<0)ss.push(s);else if(strategy==='replace')ss[i]=s;else if(strategy==='copy')ss.push({...s,id:uid(),title:s.title+' (Kopie)'});
+  if(i<0)ss.push(s);else if(strategy==='replace'&&!ss[i].bundledId)ss[i]=s;else if(strategy==='copy'){const copy={...s,id:uid(),title:s.title+' (Kopie)'};delete copy.bundledId;ss.push(copy);}
  }
  for(const g of read(staged.next,GRIP_STORAGE))if(!gg.some(x=>x.name===g.name&&(x.kind||'guitar')===(g.kind||'guitar')))gg.push(g);
  result[STORAGE_KEY]=JSON.stringify(ss);result[FOLDERS_KEY]=JSON.stringify(ff);result[GRIP_STORAGE]=JSON.stringify(gg);

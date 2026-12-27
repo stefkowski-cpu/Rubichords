@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const code=html.slice(html.indexOf('const CREDIT_FIELDS='),html.indexOf('function loadFolders()'));
+const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v))};
+const c={localStorage:storage,rcStore:storage,rcFallback:false,confirm:()=>true,renderSongList(){},toast(){},uid:()=>String(Math.random()),FOLDER_DEFAULT_COLOR:'#000000'};
+vm.createContext(c);vm.runInContext('let songs=[],folders=[];const STORAGE_KEY="songs",FOLDERS_KEY="folders";function saveSongs(){'+(html.includes("const STARTER_KEY = 'rubichord")?'rcStore':'localStorage')+'.setItem(STORAGE_KEY,JSON.stringify(songs))}function saveFolders(){localStorage.setItem(FOLDERS_KEY,JSON.stringify(folders))}\n'+code,c);
+const run=s=>vm.runInContext(s,c),get=s=>JSON.parse(JSON.stringify(run(s)));
+run('initStarterLibrary()');assert.equal(run('songs.length'),20);assert.equal(run('folders.length'),5);
+for(const id of ['christmas','folk','german','classical'])assert.equal(run('songs.filter(s=>songFolderIds(s).includes("starter-'+id+'")).length'),5);
+assert.equal(run('songs.filter(s=>songFolderIds(s).includes("starter-own")).length'),0);
+const samples=get('songs');assert.equal(new Set(samples.map(s=>s.id)).size,20);
+assert(samples.every(s=>s.bundledId&&s.credits.music&&s.credits.lyrics&&s.credits.source&&s.credits.rights==='public-domain'));
+for(const s of samples)for(const sec of s.sections)for(const l of sec.lines){assert(l.text.length>0);assert(l.chords.length);assert(l.chords.every(c=>c.charIndex>=0&&c.charIndex<l.text.length));}
+run('let example=songs[0];setSongFolders(example,["starter-own","starter-folk","starter-own"]);');assert.deepEqual(get('songFolderIds(example)'),['starter-own','starter-folk']);
+run('setSongFolders(example,[])');assert.deepEqual(get('songFolderIds(example)'),[]);
+assert.deepEqual(get('songFolderIds({folderId:"old"})'),['old']);
+assert.deepEqual(get('songFolderIds({folderId:"old",folderIds:[]})'),[]);
+run('example.title="Meine Fassung";songs.pop();initStarterLibrary()');assert.equal(run('songs.length'),19);
+run('restoreStarterSongs()');assert.equal(run('songs.length'),20);assert.equal(run('songs[0].title'),'Meine Fassung');assert.deepEqual(get('songFolderIds(example)'),[]);
+run('restoreStarterSongs()');assert.equal(run('songs.length'),20);
+run('folders=folders.filter(f=>f.id!=="starter-own");let added={};assignOwnFolder(added)');assert.deepEqual(get('songFolderIds(added)'),[]);
+run('songs=[{id:"old",title:"Alt"}];folders=[]');map.clear();map.set('songs','[]');run('initStarterLibrary()');assert.equal(run('songs.length'),1);assert.equal(run('folders.length'),1);
+console.log('Starter collection: 20 examples, stable membership, idempotent restore, existing library preserved.');

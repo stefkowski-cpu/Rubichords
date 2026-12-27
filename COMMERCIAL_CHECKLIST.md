@@ -26,7 +26,8 @@ Stand: 0.5.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Sicherheitsaudit des Importers, Schema/Größenlimits, Restore-Abbruch und Speicherausfall testen.
 
 ## Rechte, Datenschutz und Marke
-- [x] Keine mitgelieferten Songs oder personenbezogenen Inhalte.
+- [x] 20 historische Beispielsongs mit strukturierten Credits und Quellenliste (SONG_LICENSES.md); keine privaten Nutzerdaten.
+- [ ] Historische Editionen, Textvarianten, Akkordvereinfachungen und Credits vor Verkauf unabhängig abschließend prüfen.
 - [x] 46 isolierte Sample-Dateien gegen vorhandenes Manifest verifiziert; Herkunft und CC-BY-Hinweise erhalten.
 - [ ] Originalquellen, genaue Urheberangaben, sämtliche Sample-/Code-/Icon-Lizenzen
   und kommerzielle Weiterverbreitungsrechte separat prüfen; unklare Assets ersetzen.
