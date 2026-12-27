@@ -1,6 +1,6 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.4.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.5.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
