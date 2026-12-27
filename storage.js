@@ -110,7 +110,7 @@ async function rcValidateBackup(data){
   const cc=parse('rubichord_chordColors',{}),colors={...DEFAULT_CHORD_COLORS};
   for(const k of Object.keys(colors))if(/^#[0-9a-f]{6}$/i.test(cc?.[k]))colors[k]=cc[k];
   next.rubichord_chordColors=JSON.stringify(colors);
-  const simple=[VIEW_KEY,COVER_KEY,LAST_SONG_KEY,CHORD_GRAYSCALE_KEY,FONT_KEY,CP_AUTO_KEY,DIAGRAM_KIND_KEY,JAM_DUR_KEY,JAM_DUR_MODE_KEY,'rubichord_darkmode','rubichord_instrument','rubichord_player_sound','rubichord_player_view','rubichord_player_diagram','rubichord_sound_len','rubichord_help_seen','rubichord_help_marks','rubichord_edit_grip','rubichord_edit_palette','rubichord_chord_kind','rubichord_grip_key','rubichord_jr_minChordDuration','rubichord_backup_reminder_days','rubichord_backup_last'];
+  const simple=[VIEW_KEY,COVER_KEY,LAST_SONG_KEY,CHORD_GRAYSCALE_KEY,FONT_KEY,CP_AUTO_KEY,DIAGRAM_KIND_KEY,JAM_DUR_KEY,JAM_DUR_MODE_KEY,'rubichord_darkmode','rubichord_instrument','rubichord_player_sound','rubichord_player_view','rubichord_player_diagram','rubichord_sound_len','rubichord_known_grips','rubichord_known_kind','rubichord_help_seen','rubichord_help_marks','rubichord_edit_grip','rubichord_edit_palette','rubichord_chord_kind','rubichord_grip_key','rubichord_jr_minChordDuration','rubichord_backup_reminder_days','rubichord_backup_last'];
   for(const k of simple)if(typeof src[k]==='string'&&src[k].length<200)next[k]=src[k];
   for(const k of [HISTORY_KEY,KNOWN_KEY,RECENT_KEY,FOLDER_STATE_KEY,'rubichord_jr_recordings']){
     if(typeof src[k]==='string'&&src[k].length<1500000){const value=JSON.parse(src[k]);if(value&&typeof value==='object')next[k]=JSON.stringify(value);}

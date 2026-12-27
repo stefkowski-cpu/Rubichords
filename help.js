@@ -8,7 +8,7 @@ const HELP_TOPICS = {
     ['Weiterspielen', 'Oben steht der Song, den du zuletzt offen hattest. Der runde Knopf spielt ihn sofort.'],
     ['Song öffnen', 'Tippe auf den Titel. Der Pfeil rechts in der Zeile startet den Song direkt.'],
     ['Sortieren', 'Hinter „Zuletzt“ stecken auch A–Z, Interpret und Ordner.'],
-    ['Kann ich', 'Zeigt nur Songs mit Akkorden, die du ausgewählt hast – oder bewusst die anderen.'],
+    ['Kann ich', 'Zeigt nur Songs mit Akkorden, die du ausgewählt hast – oder bewusst die anderen. „Griffe zeigen“ blendet dort die Griffbilder ein.'],
     ['Suchen', 'Findet Titel, Interpreten und Zeilen aus dem Text.'],
     ['Neuer Song', 'Das Plus legt einen eigenen Song an oder importiert einen.']]],
   folders: ['Ordner', [

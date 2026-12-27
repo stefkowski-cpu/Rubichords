@@ -1,4 +1,4 @@
-# RubiChord · 0.8.1 (interne Entwicklungsversion)
+# RubiChord · 0.9.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -83,3 +83,6 @@ Credits öffnen als Blatt zum Lesen und werden erst auf Wunsch bearbeitet (entsp
 
 ### 0.8.1 – Speicherschutz verständlich
 „Auf diesem Gerät“ sagt in einem Satz, ob der Browser die Songs bei knappem Platz löschen darf. Der Knopf „Songs davor schützen“ erscheint nur, solange der Schutz fehlt. Speichergrößen sind in lesbaren Einheiten angegeben.
+
+### 0.9.0 – Griffe vor der Auswahl ansehen
+In „Kann ich“ lassen sich die Griffe vor der Auswahl ansehen: „Griffe zeigen“ macht aus den Akkorden Kacheln mit Griffbild (wird gemerkt), sonst erscheint der Griff beim Darüberfahren mit der Maus oder beim Halten mit dem Finger. Ein Tipp oder Klick wählt weiterhin sofort aus. Gezeigt wird Gitarre oder Klavier wie im Editor, umschaltbar direkt über den Kacheln. Entspricht SongChord v79.
