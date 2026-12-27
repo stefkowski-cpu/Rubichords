@@ -7,7 +7,7 @@ const HELP_TOPICS = {
   home: ['Deine Songs', [
     ['Weiterspielen', 'Oben steht der Song, den du zuletzt offen hattest. Der runde Knopf spielt ihn sofort.'],
     ['Song öffnen', 'Tippe auf den Titel. Der Pfeil rechts in der Zeile startet den Song direkt.'],
-    ['Wischen', 'Nach links: löschen, mit „Rückgängig“ gleich danach. Nach rechts: bearbeiten oder in eine Setlist aufnehmen.'],
+    ['Wischen', 'Nach links: löschen, mit „Rückgängig“ gleich danach. Nach rechts: bearbeiten oder in eine Setlist aufnehmen. Am Computer: mit gedrückter Maustaste ziehen.'],
     ['Sortieren', 'Hinter „Zuletzt“ stecken auch A–Z, Interpret und Ordner.'],
     ['Kann ich', 'Zeigt nur Songs mit Akkorden, die du ausgewählt hast – oder bewusst die anderen. „Griffe zeigen“ blendet dort die Griffbilder ein.'],
     ['Suchen', 'Findet Titel, Interpreten und Zeilen aus dem Text.'],
@@ -18,6 +18,7 @@ const HELP_TOPICS = {
     ['Ordner löschen', 'Entfernt nur den Ordner. Die Songs bleiben erhalten.']]],
   sets: ['Setlists', [
     ['Zusammenstellen', 'Tippe die Songs in der Reihenfolge an, in der du sie spielst.'],
+    ['Wischen', 'Nach links nimmt den Eintrag heraus, nach rechts bearbeitest du den Song. Bei den Setlists selbst: löschen, bearbeiten, kopieren.'],
     ['Umordnen', 'Zieh am Griff rechts. Oder tippe auf den Song und nimm die Pfeile.'],
     ['Nur für den Auftritt', 'Notiz und Tonart gelten nur in dieser Setlist. Der Song selbst bleibt gleich.'],
     ['Datum', 'Freiwillig. Am Auftrittstag steht die Setlist oben auf der Startseite.'],
