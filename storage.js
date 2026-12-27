@@ -147,7 +147,7 @@ async function rcRefreshStorage(){
  let last;try{last=JSON.parse(rcStore.getItem(RC_LAST)||'null');}catch{}
  el('rcLastBackup').textContent=last&&Number.isFinite(Date.parse(last.at))?'Letzter Export: '+new Date(last.at).toLocaleString('de-DE'):'Noch kein Backup erstellt';
  el('rcBackupInfo').textContent=last?.confirmed?'Datei geschrieben.':'Datei außerhalb der App sichern; der Ablageort wird nicht überprüft.';
- try{const recordings=await rcAllRecordings();el('rcLibraryCount').textContent=songs.length+' Songs · '+recordings.length+' Aufnahmen';el('rcLibrarySize').textContent='Bibliothek und Einstellungen '+rcFormatSize(rcStoredBytes)+' · Audio '+rcFormatSize(recordings.reduce((n,r)=>n+r.blob.size,0));}catch(e){el('rcLibraryCount').textContent='Aufnahmespeicher nicht verfügbar.';}
+ try{const recordings=await rcAllRecordings();el('rcAudioRow').hidden=!recordings.length;el('rcLibraryCount').textContent=songs.length+' Songs · '+recordings.length+' Aufnahmen';el('rcLibrarySize').textContent='Bibliothek und Einstellungen '+rcFormatSize(rcStoredBytes)+' · Audio '+rcFormatSize(recordings.reduce((n,r)=>n+r.blob.size,0));}catch(e){el('rcLibraryCount').textContent='Aufnahmespeicher nicht verfügbar.';}
  try{const e=await navigator.storage?.estimate?.();el('rcQuotaWrap').hidden=!e?.quota;if(e?.quota){el('rcQuotaBar').style.width=Math.min(100,100*e.usage/e.quota)+'%';el('rcQuotaText').textContent='Browser-Speicher inklusive App-Cache: '+rcFormatSize(e.usage)+' / '+rcFormatSize(e.quota);}}catch{}
  try{const p=await navigator.storage?.persisted?.();el('rcPersistence').textContent=p===true?'Dauerhafter Browserspeicher bestätigt. Externe Backups bleiben wichtig.':p===false?'Browser kann lokale Daten entfernen. Bitte regelmäßig sichern.':'Speicherschutz auf diesem Gerät nicht überprüfbar.';}catch{}
  rcRenderRecordings();
@@ -201,7 +201,6 @@ async function rcSavePrepared(){if(!rcPrepared)return;try{const handle=await win
 async function rcSharePrepared(){if(!rcPrepared)return;try{await navigator.share({files:[rcPrepared],title:'RubiChord Backup'});toast('Backup an die gewählte App übergeben');await rcMarkExport(false);}catch(e){if(e.name!=='AbortError')toast('Teilen fehlgeschlagen. Download verwenden.');}}
 function rcDownloadPrepared(){if(!rcPrepared)return;rcDownload(rcPrepared,rcPrepared.name);toast('Download gestartet – gespeicherte Datei prüfen.');rcMarkExport(false);}
 async function rcEmergencyExport(){try{const f=await rcMakeBackup(true,true);rcDownload(f,f.name);}catch(e){try{const f=await rcMakeBackup(false,true);rcDownload(f,f.name);alert('Notfallbackup ohne Audio erstellt. Aufnahmen separat sichern.');}catch(err){alert('Notfallbackup nicht möglich: '+err.message);}}}
-async function rcSelectBackup(event){const f=event.target.files?.[0];event.target.value='';if(!f)return;try{if(f.size>RC_FILE_LIMIT)throw Error('Datei größer als 180 MB');await rcRestoreBackup(JSON.parse(await f.text()));}catch(e){alert('Backup nicht geöffnet: '+e.message);}}
 async function rcRestoreBackup(data){
  if(data.type!=='rubichord-backup')throw Error('Keine RubiChord-Backupdatei');
  rcStaged=await rcValidateBackup(data);

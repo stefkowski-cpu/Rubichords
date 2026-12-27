@@ -17,8 +17,8 @@ const HELP_TOPICS = {
     ['Ordner löschen', 'Entfernt nur den Ordner. Die Songs bleiben erhalten.']]],
   add: ['Neuer Song', [
     ['Selbst schreiben', 'Text eingeben und Akkorde auf die Wörter setzen.'],
-    ['Einfügen', 'Kopierten Text mit Akkorden einfügen. RubiChord erkennt die Akkorde, du prüfst sie danach.'],
-    ['Datei', 'Textdatei, ChordPro, einzelne Songdatei oder ein RubiChord-Backup.'],
+    ['Text einfügen', 'Kopierten Text mit Akkorden einfügen. RubiChord erkennt die Akkorde, du prüfst sie danach.'],
+    ['Datei öffnen', 'Textdatei, ChordPro, Songdatei oder Backup. RubiChord erkennt selbst, was es ist.'],
     ['Rechte', 'Verwende nur Inhalte, die du nutzen darfst.']]],
   review: ['Import prüfen', [
     ['Zeile ändern', 'Tippe auf eine Zeile, um Text oder Akkorde zu korrigieren.'],
@@ -84,7 +84,7 @@ const HELP_TOPICS = {
   backup: ['Speicher und Backup', [
     ['Wo sind meine Songs?', 'Nur auf diesem Gerät. RubiChord hat keine Cloud.'],
     ['Backup erstellen', 'Sichert alles in eine Datei, zum Beispiel in iCloud Drive oder auf deinem Computer.'],
-    ['Neues Gerät', 'Dort „Backup wiederherstellen“ wählen und die Datei öffnen.'],
+    ['Neues Gerät', 'Dort unter „Speicher & Backup“ auf „Datei öffnen“ tippen.'],
     ['Wichtig', 'Löschst du die Browserdaten, sind die Songs ohne Backup verloren.']]],
 };
 const HELP_ORDER = [['Songs', ['home', 'folders', 'add', 'review', 'song', 'edit', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];

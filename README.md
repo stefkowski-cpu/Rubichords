@@ -1,4 +1,4 @@
-# RubiChord · 0.7.0 (interne Entwicklungsversion)
+# RubiChord · 0.8.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -77,3 +77,6 @@ Songs können in beliebig vielen Ordnern oder ohne Ordner abgelegt werden. Eigen
 ### 0.7.0 – Einführung, Hilfe und Credits-Blatt
 Beim allerersten Start bietet RubiChord einmalig eine kurze Einführung an (Instrument wählen, dann neun Schritte an der echten Oberfläche). Sie lässt sich jederzeit beenden und über Fragezeichen, Hauptmenü oder Einstellungen wieder starten. Jede Seite hat oben ein Fragezeichen mit der passenden Hilfe, einzelne Funktionen ein eigenes; diese lassen sich in den Einstellungen ausblenden. Texte und Ablauf liegen in `help.js`, alles funktioniert offline und ohne Nutzungsdaten. Bestehende Bibliotheken und wiederhergestellte Backups bekommen kein Willkommen.
 Credits öffnen als Blatt zum Lesen und werden erst auf Wunsch bearbeitet (entspricht SongChord v77). Die Backup-Erinnerung zählt nur eigene Songs, nicht die Vorlagen.
+
+### 0.8.0 – Ein Weg für alle Dateien
+„Datei öffnen“ ist der einzige Weg für Dateien, unter „Neuer Song“ und unter „Sichern und laden“. Die App erkennt selbst Text, ChordPro, Songdatei, Songbook-Export und RubiChord-Backup (mit Auswahl Zusammenführen oder Ersetzen). Alles wird vorher geprüft; bei einem Fehler bleibt die Bibliothek unverändert. Gibt es Songs schon in anderer Fassung, wird einmal für die ganze Datei gefragt, gleiche Songs werden übersprungen. Danach erscheint eine Zusammenfassung. Unter „Speicher & Backup“ steht Sichern und Laden jetzt oben; die Audio-Auswahl erscheint nur, wenn es Aufnahmen gibt. Entspricht SongChord v78.
