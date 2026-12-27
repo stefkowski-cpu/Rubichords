@@ -1155,7 +1155,7 @@ button.ed-grip { position: relative; }
 
 .rc-box{display:grid;gap:12px;padding:14px}.rc-box p{margin:0}.rc-box small{color:var(--ink-2)}.rc-box select,#rcDuplicateMode{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
 .rc-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-status-row span{font-size:12px;color:#27ae60}.rc-status-row span[data-state="error"]{color:var(--accent)}.rc-status-row span[data-state="busy"]{color:var(--ink-2)}
-.rc-meter{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}.rc-meter span{display:block;height:100%;background:#238a86;width:0%}.rc-check{display:flex;align-items:center;gap:10px}.rc-check input{width:20px;height:20px;flex:none;accent-color:var(--accent-fill)}
+.rc-protect{font-size:15px;line-height:1.45;color:var(--ink-2)}.rc-protect[data-ok]{font-weight:600;color:var(--ink)}#rcProtectBtn[hidden],.rc-meter[hidden]{display:none!important}.rc-meter{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}.rc-meter span{display:block;height:100%;background:#238a86;width:0%}.rc-check{display:flex;align-items:center;gap:10px}.rc-check input{width:20px;height:20px;flex:none;accent-color:var(--accent-fill)}
 .rc-boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px}.rc-boot .rc-box{max-width:440px}.rc-warning{position:fixed;top:calc(var(--sat) + 52px);left:0;right:0;z-index:9900;padding:10px;background:var(--surface);border:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:8px}.rc-warning span{flex-basis:100%}.rc-boot[hidden],.rc-warning[hidden],#rcAudioRow[hidden],#rcExportActions[hidden],#rcQuotaWrap[hidden]{display:none!important}
 
 /* Hilfe */
@@ -1516,7 +1516,7 @@ body.help-off .help-mark { display: none; }
   </div>
   <h2 class="prefs-section-title">&Uuml;ber die App</h2>
   <div class="credits">
-    <p>RubiChord · 0.8.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
+    <p>RubiChord · 0.8.1 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
     <p>Importiere ausschließlich Inhalte, für deren Nutzung du berechtigt bist. Inhalte bleiben auf deinem Gerät. Keine Konten oder Cloud.</p>
     <p>Instrumentaufnahmen: <a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">Quellen und Lizenz</a> (CC BY 3.0). E-Piano und Ambient-Synth werden modelliert.</p>
     <p><a href="LEGAL.md">Datenschutz, Impressum und Nutzungsbedingungen – Entwurf</a></p>
@@ -1537,14 +1537,14 @@ body.help-off .help-mark { display: none; }
     </div>
     <label class="row-btn"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span>Datei öffnen<small>Backup wiederherstellen oder Songs hinzufügen</small></span><input type="file" aria-label="Datei öffnen" onchange="openSongFile(event)"></label>
   </div>
-  <h2 class="prefs-section-title">Lokaler Speicher</h2>
+  <h2 class="prefs-section-title">Auf diesem Gerät</h2>
   <div class="prefs-card rc-box">
     <div class="rc-status-row"><strong>Meine Musikbibliothek</strong><span id="rcSaveStatus" role="status">Lokal gespeichert</span></div>
     <p id="rcLibraryCount">Bibliothek wird geprüft …</p>
     <p id="rcLibrarySize" class="rv-hint"></p>
     <div id="rcQuotaWrap" hidden><div class="rc-meter"><span id="rcQuotaBar"></span></div><small id="rcQuotaText"></small></div>
-    <p id="rcPersistence" class="rv-hint">Daten bleiben auf diesem Gerät.</p>
-    <button class="btn quiet" onclick="requestDurableStorage()">Dauerhaften Speicher anfragen</button>
+    <p id="rcPersistence" class="rc-protect" role="status">Deine Songs bleiben auf diesem Gerät.</p>
+    <button class="btn quiet" id="rcProtectBtn" onclick="requestDurableStorage()" hidden>Songs davor schützen</button>
   </div>
   <h2 class="prefs-section-title">Backup-Erinnerung</h2>
   <div class="prefs-card rc-box"><label for="rcReminder">Erinnern, wenn seit der letzten Dateisicherung</label>
@@ -1736,8 +1736,8 @@ body.help-off .help-mark { display: none; }
 <div id="printSheet"></div>
 
 <script src="library-store.js?v=3"></script>
-<script src="storage.js?v=8"></script>
-<script src="help.js?v=3"></script>
+<script src="storage.js?v=9"></script>
+<script src="help.js?v=4"></script>
 <div class="modal-overlay" id="helpModal">
   <div class="modal-box pl-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="pl-sheet-head"><h3 id="helpTitle">Hilfe</h3><button type="button" class="btn-cancel" onclick="closeHelp()">Schließen</button></div>

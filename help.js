@@ -85,7 +85,8 @@ const HELP_TOPICS = {
     ['Wo sind meine Songs?', 'Nur auf diesem Gerät. RubiChord hat keine Cloud.'],
     ['Backup erstellen', 'Sichert alles in eine Datei, zum Beispiel in iCloud Drive oder auf deinem Computer.'],
     ['Neues Gerät', 'Dort unter „Speicher & Backup“ auf „Datei öffnen“ tippen.'],
-    ['Wichtig', 'Löschst du die Browserdaten, sind die Songs ohne Backup verloren.']]],
+    ['Schutz vor dem Löschen', 'Der Browser räumt deine Songs dann nicht weg, wenn der Platz knapp wird. Ein Backup ersetzt das nicht.'],
+    ['Wichtig', 'Löschst du die Browserdaten selbst, sind die Songs ohne Backup verloren.']]],
 };
 const HELP_ORDER = [['Songs', ['home', 'folders', 'add', 'review', 'song', 'edit', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];
 const HELP_VIEWS = { songView: 'song', viewPlay: 'play', viewChords: 'grips', viewJam: 'jam', jamRecorderView: 'recorder', prefsSheet: 'prefs', storageView: 'backup', reviewView: 'review' };
