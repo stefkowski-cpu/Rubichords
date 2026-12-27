@@ -1,7 +1,7 @@
 const SCOPE=self.registration.scope;
 const PREFIX='rubichord:'+SCOPE+':';
-const CACHE=PREFIX+'0.11.0';
-const FILES=['./','index.html','library-store.js?v=4','storage.js?v=14','help.js?v=10','manifest.json?v=2','icon.svg?v=2','icon-192.png?v=2','icon-180.png?v=2','icon-512.png?v=2','audio/ATTRIBUTION.md','LEGAL.md','SONG_LICENSES.md','audio/sample-manifest.json'];
+const CACHE=PREFIX+'0.11.1';
+const FILES=['./','index.html','library-store.js?v=4','storage.js?v=14','help.js?v=11','manifest.json?v=2','icon.svg?v=2','icon-192.png?v=2','icon-180.png?v=2','icon-512.png?v=2','audio/ATTRIBUTION.md','LEGAL.md','SONG_LICENSES.md','audio/sample-manifest.json'];
 const ASSETS=new Set(FILES.map(p=>new URL(p,SCOPE).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE);

@@ -47,7 +47,8 @@ const HELP_TOPICS = {
   edit: ['Text und Akkorde bearbeiten', [
     ['Akkord setzen', 'Tippe auf ein Wort und wähle unten den Akkord.'],
     ['Verschieben', 'Ziehe einen Akkord an eine andere Stelle.'],
-    ['Ändern oder löschen', 'Tippe auf den Akkord. Unten erscheinen Varianten und Löschen.'],
+    ['Ändern oder löschen', 'Tippe auf den Akkord. Unten erscheinen Länge, Varianten und Löschen.'],
+    ['Von überall', 'Auf der Songseite genügt ein Tipp auf den Akkord. Im Player hältst du ihn gedrückt oder tippst auf das große Akkordfeld.'],
     ['Text schreiben', 'Die Akkorde wandern mit ihrem Wort mit.'],
     ['Vertippt?', 'Der Pfeil oben nimmt Schritte zurück. „Abbrechen“ verwirft alles seit dem Öffnen.']]],
   credits: ['Credits', [
@@ -57,6 +58,7 @@ const HELP_TOPICS = {
   play: ['Player', [
     ['Start und Pause', 'Der große Knopf in der Mitte.'],
     ['Selbst weiterschalten', 'Mit den Pfeilen links und rechts daneben, Akkord für Akkord.'],
+    ['Akkord ändern', 'Akkord gedrückt halten oder auf das große Akkordfeld tippen. „Fertig“ bringt dich zurück.'],
     ['Tempo', 'Regler ziehen oder mit Plus und Minus fein einstellen.'],
     ['Tonart und Kapo', 'Hinter dem Regler-Symbol. Mit Kapo siehst du die leichteren Griffe, die Tonart bleibt gleich.'],
     ['Freihändig', 'Ein Bluetooth-Pedal oder eine MIDI-Taste kann „Weiter“ auslösen.'],
@@ -75,7 +77,7 @@ const HELP_TOPICS = {
     ['Gut zu wissen', 'Wann der Akkord wechselt, ändert sich dadurch nicht.']]],
   bars: ['Takt, Akkordlängen und Metronom', [
     ['Taktart', 'Sagt, wie gezählt wird. Die meisten Songs stehen im 4/4.'],
-    ['Akkordlängen', 'Eingeschaltet kann jeder Akkord eigene Takte bekommen. Im Editor den Akkord antippen, dann „Länge“.'],
+    ['Akkordlängen', 'Jeder Akkord kann eigene Takte bekommen. Öffne den Akkord und stelle unter „Länge“ ein, wie lange er dauert.'],
     ['Mittippen', 'Der Song läuft mit Klick. Tippe, sobald der Akkord wechselt, und die Längen sind gespeichert.'],
     ['Taktleiste', 'Zeigt vier Takte. Der umrandete läuft gerade, die Punkte sind die Schläge.'],
     ['Metronom', 'Klickt im Tempo des Songs, mit oder ohne Akkordtöne. Einzählen kannst du ein oder zwei Takte.']]],
