@@ -14,7 +14,7 @@ for(const k of JSON.parse(get('JSON.stringify(Object.values(HELP_VIEWS))')))asse
 store.starter='1';ctx.helpInit();assert.equal(opened.length,0);
 store.starter='auto';ctx.helpInit();assert.equal(opened.length,1);ctx.helpInit();assert.equal(opened.length,1);
 // Offline verfuegbar, im Backup enthalten, keine Netzwerkzugriffe
-assert(sw.includes("'help.js?v=5'")&&html.includes('src="help.js?v=5"'));
+assert(sw.includes("'help.js?v=6'")&&html.includes('src="help.js?v=6"'));
 for(const k of ['rubichord_help_seen','rubichord_help_marks'])assert(read('storage.js').includes(k));
 assert.doesNotMatch(src,/fetch\(|XMLHttpRequest|https?:\/\//);
 console.log('Help: topics, question marks, first start only, offline.');

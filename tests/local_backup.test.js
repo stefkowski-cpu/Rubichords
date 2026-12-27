@@ -5,7 +5,7 @@ const cache=new Map([['chordsheet_songs','PRIVATE'],['rubichord_songs','[]']]);
 let nextId=0;
 const ctx={
  uid:()=>String(++nextId), GRIP_NAME_RE:/^[A-Za-z0-9 #/+-]+$/, SECTION_TYPES:['Verse','Chorus'],ALL_KEYS:['C','G','Am'],
- validGrip:g=>g.name==='Am',normalizeImportedImage:async()=>'',STORAGE_KEY:'rubichord_songs',FOLDERS_KEY:'rubichord_folders',GRIP_STORAGE:'rubichord_custom_grips_v1',
+ validGrip:g=>g.name==='Am',normalizeImportedImage:async()=>'',STORAGE_KEY:'rubichord_songs',FOLDERS_KEY:'rubichord_folders',SETLIST_KEY:'rubichord_setlists',cleanSetlist:x=>x&&x.id?x:null,GRIP_STORAGE:'rubichord_custom_grips_v1',
  DEFAULT_CHORD_COLORS:{C:'#abcdef'},VIEW_KEY:'rubichord_catalog_wall',COVER_KEY:'rubichord_cover',LAST_SONG_KEY:'rubichord_last_song',CHORD_GRAYSCALE_KEY:'rubichord_mono',
  FONT_KEY:'rubichord_font_size',CP_AUTO_KEY:'rubichord_cp_auto',DIAGRAM_KIND_KEY:'rubichord_player_diagram_kind_v72',PEDAL_KEY:'rubichord_pedal',JAM_DUR_KEY:'rubichord_jam_duration',JAM_DUR_MODE_KEY:'rubichord_jam_dur_mode',
  HISTORY_KEY:'rubichord_chord_history',KNOWN_KEY:'rubichord_known_chords',RECENT_KEY:'rubichord_recent',FOLDER_STATE_KEY:'rubichord_folder_state',

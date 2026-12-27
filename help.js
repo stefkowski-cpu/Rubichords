@@ -7,6 +7,7 @@ const HELP_TOPICS = {
   home: ['Deine Songs', [
     ['Weiterspielen', 'Oben steht der Song, den du zuletzt offen hattest. Der runde Knopf spielt ihn sofort.'],
     ['Song öffnen', 'Tippe auf den Titel. Der Pfeil rechts in der Zeile startet den Song direkt.'],
+    ['Wischen', 'Nach links: löschen, mit „Rückgängig“ gleich danach. Nach rechts: bearbeiten oder in eine Setlist aufnehmen.'],
     ['Sortieren', 'Hinter „Zuletzt“ stecken auch A–Z, Interpret und Ordner.'],
     ['Kann ich', 'Zeigt nur Songs mit Akkorden, die du ausgewählt hast – oder bewusst die anderen. „Griffe zeigen“ blendet dort die Griffbilder ein.'],
     ['Suchen', 'Findet Titel, Interpreten und Zeilen aus dem Text.'],
@@ -15,6 +16,19 @@ const HELP_TOPICS = {
     ['Mehrere Ordner', 'Ein Song kann in beliebig vielen Ordnern liegen. Er wird dabei nicht kopiert.'],
     ['Zuordnen', 'Öffne beim Song das Menü „…“ und wähle „Ordner zuordnen“.'],
     ['Ordner löschen', 'Entfernt nur den Ordner. Die Songs bleiben erhalten.']]],
+  sets: ['Setlists', [
+    ['Zusammenstellen', 'Tippe die Songs in der Reihenfolge an, in der du sie spielst.'],
+    ['Umordnen', 'Zieh am Griff rechts. Oder tippe auf den Song und nimm die Pfeile.'],
+    ['Nur für den Auftritt', 'Notiz und Tonart gelten nur in dieser Setlist. Der Song selbst bleibt gleich.'],
+    ['Datum', 'Freiwillig. Am Auftrittstag steht die Setlist oben auf der Startseite.'],
+    ['Auf die Bühne', 'Nach jedem Song siehst du groß, was als Nächstes kommt. Ein Tipp oder das Pedal öffnet ihn.'],
+    ['Bildschirm', 'Er bleibt auf der Bühne an, wenn dein Gerät es erlaubt. Der Bühnenplan zeigt es dir.']]],
+  mic: ['Akkorde einspielen', [
+    ['So geht es', 'Tippe auf ein Wort und dann auf „Spielen“. Der Akkord, den du anschlägst, wird dort eingesetzt.'],
+    ['Falsch erkannt?', 'Spiel ihn noch einmal oder wähle einen der ähnlichen Akkorde.'],
+    ['Weiter', 'Tippe aufs nächste Wort und spiel den nächsten Akkord.'],
+    ['Am besten klappt es', 'mit einem Instrument, ruhiger Umgebung und dem Gerät in der Nähe.'],
+    ['Privat', 'Der Ton wird nur auf deinem Gerät ausgewertet und nicht aufgenommen.']]],
   add: ['Neuer Song', [
     ['Selbst schreiben', 'Text eingeben und Akkorde auf die Wörter setzen.'],
     ['Text einfügen', 'Kopierten Text mit Akkorden einfügen. RubiChord erkennt die Akkorde, du prüfst sie danach.'],
@@ -43,6 +57,7 @@ const HELP_TOPICS = {
     ['Start und Pause', 'Der große Knopf in der Mitte.'],
     ['Selbst weiterschalten', 'Mit den Pfeilen links und rechts daneben, Akkord für Akkord.'],
     ['Tempo', 'Regler ziehen oder mit Plus und Minus fein einstellen.'],
+    ['Tonart und Kapo', 'Hinter dem Regler-Symbol. Mit Kapo siehst du die leichteren Griffe, die Tonart bleibt gleich.'],
     ['Freihändig', 'Ein Bluetooth-Pedal oder eine MIDI-Taste kann „Weiter“ auslösen.'],
     ['Alles Weitere', 'Klang, Ansicht und Griffbild liegen hinter dem Regler-Symbol.']]],
   mode: ['Mit Ton oder nur Text', [
@@ -88,8 +103,8 @@ const HELP_TOPICS = {
     ['Schutz vor dem Löschen', 'Der Browser räumt deine Songs dann nicht weg, wenn der Platz knapp wird. Ein Backup ersetzt das nicht.'],
     ['Wichtig', 'Löschst du die Browserdaten selbst, sind die Songs ohne Backup verloren.']]],
 };
-const HELP_ORDER = [['Songs', ['home', 'folders', 'add', 'review', 'song', 'edit', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];
-const HELP_VIEWS = { songView: 'song', viewPlay: 'play', viewChords: 'grips', viewJam: 'jam', jamRecorderView: 'recorder', prefsSheet: 'prefs', storageView: 'backup', reviewView: 'review' };
+const HELP_ORDER = [['Songs', ['home', 'sets', 'folders', 'add', 'review', 'song', 'edit', 'mic', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];
+const HELP_VIEWS = { setlistView: 'sets', stageView: 'sets', songView: 'song', viewPlay: 'play', viewChords: 'grips', viewJam: 'jam', jamRecorderView: 'recorder', prefsSheet: 'prefs', storageView: 'backup', reviewView: 'review' };
 
 const helpPref = key => { try { return rcStore.getItem(key); } catch (_) { return null; } };
 const helpSave = (key, value) => { try { rcStore.setItem(key, value); } catch (_) {} };
@@ -101,7 +116,7 @@ function helpMark(topic) {
 // Thema passend zu der Stelle, an der man gerade ist
 function helpTopicHere() {
   const view = document.body.dataset.view;
-  if (view === 'listView') return helpEl('newSongPanel').hidden ? 'home' : 'add';
+  if (view === 'listView') return !helpEl('newSongPanel').hidden ? 'add' : homeTab === 'sets' ? 'sets' : 'home';
   if (view === 'songView' && document.body.classList.contains('song-editing')) return 'edit';
   return HELP_VIEWS[view] || 'home';
 }
@@ -163,7 +178,7 @@ function pickWelcomeInstrument(i) {
 // --- Einfuehrung: hebt echte Bedienelemente hervor, die App bleibt dabei bedienbar ---
 const tourView = () => document.body.dataset.view;
 const tourSheetOpen = () => helpEl('playerSheet').classList.contains('visible');
-function tourToList() { if (tourView() === 'viewPlay') exitPlayScreen(); showSongList(); }
+function tourToList() { if (tourView() === 'viewPlay') exitPlayScreen(); homeTab = 'songs'; showSongList(); }
 function tourToSong() { if (tourView() === 'viewPlay') exitPlayScreen(); if (tourView() !== 'songView' && songs.length) showSong(heroSong()?.id || songs[0].id); }
 function tourToPlayer() { if (tourView() !== 'viewPlay') { tourToSong(); showPlayScreen(); } }
 const TOUR_STEPS = [

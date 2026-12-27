@@ -37,6 +37,7 @@ async function rcSanitizeSong(s){
   if(typeof s.favorite==='boolean')result.favorite=s.favorite;
   if(typeof s.meter==='string'&&/^\d{1,2}\/\d{1,2}$/.test(s.meter))result.meter=s.meter;
   for(const key of ['lineBars','scrollSpeed','chordSec'])if(Number.isFinite(s[key])&&s[key]>0)result[key]=s[key];
+  if(Number.isInteger(s.capo)&&s.capo>=0&&s.capo<=11)result.capo=s.capo;
   if(['beat','half','1','2','4'].includes(s.chordEvery))result.chordEvery=s.chordEvery;
   if(Array.isArray(s.customGrips))result.customGrips=s.customGrips.filter(validGrip).map(rcGrip);
   if(typeof s.image==='string'&&s.image.length<=1100000&&/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.image))result.image=s.image;
@@ -106,6 +107,7 @@ async function rcValidateBackup(data){
   for(const s of cleaned){if(Array.isArray(s.folderIds)){s.folderIds=s.folderIds.filter(id=>validFolders.has(id));s.folderId=s.folderIds[0]||null;}else if(s.folderId&&!validFolders.has(s.folderId))s.folderId=null;}
   next[STORAGE_KEY]=JSON.stringify(cleaned);
   next.rubichord_starter_v1='1';
+  const sl=parse(SETLIST_KEY,[]);if(!Array.isArray(sl))throw Error('Setlists ungültig');next[SETLIST_KEY]=JSON.stringify(sl.map(cleanSetlist).filter(Boolean));
   const gg=parse(GRIP_STORAGE,[]);if(!Array.isArray(gg))throw Error('Griffe ungültig');next[GRIP_STORAGE]=JSON.stringify(gg.filter(validGrip).map(rcGrip));
   const cc=parse('rubichord_chordColors',{}),colors={...DEFAULT_CHORD_COLORS};
   for(const k of Object.keys(colors))if(/^#[0-9a-f]{6}$/i.test(cc?.[k]))colors[k]=cc[k];
@@ -238,8 +240,10 @@ function rcMergeLibrary(current,staged,media,strategy){
   const i=ss.findIndex(x=>x.id===s.id);
   if(i<0)ss.push(s);else if(strategy==='replace'&&!ss[i].bundledId)ss[i]=s;else if(strategy==='copy'){const copy={...s,id:uid(),title:s.title+' (Kopie)'};delete copy.bundledId;ss.push(copy);}
  }
+ const ll=read(current,SETLIST_KEY);
+ for(const l of read(staged.next,SETLIST_KEY)){const i=ll.findIndex(x=>x.id===l.id);if(i<0)ll.push(l);else if(strategy==='replace')ll[i]=l;else if(strategy==='copy'&&JSON.stringify(ll[i])!==JSON.stringify(l))ll.push({...l,id:uid(),name:l.name+' (Kopie)'});}
  for(const g of read(staged.next,GRIP_STORAGE))if(!gg.some(x=>x.name===g.name&&(x.kind||'guitar')===(g.kind||'guitar')))gg.push(g);
- result[STORAGE_KEY]=JSON.stringify(ss);result[FOLDERS_KEY]=JSON.stringify(ff);result[GRIP_STORAGE]=JSON.stringify(gg);
+ result[STORAGE_KEY]=JSON.stringify(ss);result[FOLDERS_KEY]=JSON.stringify(ff);result[GRIP_STORAGE]=JSON.stringify(gg);result[SETLIST_KEY]=JSON.stringify(ll);
  const recordings=[...media];for(const r of staged.recordings){const i=recordings.findIndex(x=>x.id===r.id);if(i<0)recordings.push(r);else if(strategy==='replace')recordings[i]=r;else if(strategy==='copy')recordings.push({...r,id:uid()});}
  return {values:result,recordings};
 }

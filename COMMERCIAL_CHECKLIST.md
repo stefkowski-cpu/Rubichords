@@ -1,6 +1,6 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.9.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.10.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
@@ -16,6 +16,7 @@ Stand: 0.9.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Vollständiger Browser-Rundlauftest für Backup inkl. Audio, iPhone/iPad/Android/Desktop.
 - [x] Player per Bluetooth-Pedal (Tastatur-Signale) und Web-MIDI steuerbar; Signale anlernbar, im Backup enthalten.
 - [ ] Pedal und MIDI mit echten Geräten testen (Umblätterpedal, Looper, Keyboard; iPhone/iPad/Android/Desktop).
+- [ ] Akkorderkennung im Editor und Bildschirmsperre (Wake Lock) mit echten Instrumenten und Geräten testen.
 - [ ] MIDI auf iOS/iPadOS: Safari bietet kein Web-MIDI; für eine native App-Store-Version Core MIDI prüfen.
 - [x] Songdaten auf IndexedDB migrieren (vollständiger Rückvergleich, Altbestand bis mindestens 0.4.0 unverändert, getrennte Notfall-Arbeitskopien, Mehrfensterschutz); externe Backup-Dateien, atomare Wiederherstellung, Duplikatwahl, Speicherstatus und Erinnerung.
 - [ ] Größere Bibliotheken und tatsächlichen Quota-/Speicherausfall auf Zielgeräten testen.
@@ -32,6 +33,7 @@ Stand: 0.9.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Originalquellen, genaue Urheberangaben, sämtliche Sample-/Code-/Icon-Lizenzen
   und kommerzielle Weiterverbreitungsrechte separat prüfen; unklare Assets ersetzen.
 - [ ] DPMA-Markenstatus und Freigabe RubiChord, Domain und App-Store-Namenskonflikte prüfen.
+- [ ] Mikrofon im Editor (nur Auswertung auf dem Gerät, keine Aufnahme) in Datenschutzinformationen und Store-Angaben aufnehmen.
 - [ ] MIDI-Zugriff in Datenschutzinformationen und Store-Angaben aufnehmen (nur nach Zustimmung, Verarbeitung ausschließlich lokal).
 - [ ] Datenschutz-, Impressums- und Nutzungsbedingungen mit echten Anbieterangaben fertigstellen.
 - [ ] Juristische Schlussprüfung, Verbraucherinformationen und Rechtehinweise vor Release.
