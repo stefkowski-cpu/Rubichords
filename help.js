@@ -92,7 +92,7 @@ const HELP_TOPICS = {
     ['Danach', 'Akkorde korrigieren, eigenen Text ergänzen und als Song speichern.'],
     ['Privat', 'Die Aufnahme wird nur auf deinem Gerät ausgewertet.']]],
   prefs: ['Einstellungen', [
-    ['Darstellung', 'Hell oder dunkel, dazu die Farben der Akkorde.'],
+    ['Darstellung', 'Fünf Farbwelten von dunkel bis hell, dazu die Farben der Akkorde.'],
     ['Pedal', 'Hier lernst du Pedal, Looper oder Keyboard-Taste an.'],
     ['Beispielsongs', 'Gelöschte Vorlagen lassen sich wiederherstellen. Deine Songs bleiben dabei unverändert.'],
     ['Fragezeichen', 'Wenn du sie nicht mehr brauchst, schalte sie unter „Hilfe“ aus.']]],
