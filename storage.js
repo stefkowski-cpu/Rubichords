@@ -6,7 +6,7 @@ const rcSafeId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
 function rcId(v){return rcSafeId(v)?v:uid();}
 function rcChord(c){
   if(!c||typeof c.chord!=='string'||!(GRIP_NAME_RE.test(c.chord)||(typeof isValidChord==='function'&&isValidChord(c.chord))))throw Error('Ungültiger Akkord');
-  return {id:rcId(c.id),chord:c.chord,charIndex:Math.max(0,Math.min(100000,Math.floor(Number(c.charIndex)||0)))};
+  return {id:rcId(c.id),chord:c.chord,charIndex:Math.max(0,Math.min(100000,Math.floor(Number(c.charIndex)||0))),...(typeof validLen==='function'&&validLen(c.len)?{len:c.len}:{}),...(c.newBar===true?{newBar:true}:{}),...(c.wait===true?{wait:true}:{})};
 }
 // Gleicher Text, gleiche Stellen und jeder Akkord um denselben Abstand verschoben
 function rcTunedLike(sections,key,original){
@@ -31,7 +31,7 @@ async function rcSanitizeSong(s){
     });
     const sp={};
     for(const [k,v] of Object.entries(sec._spacerChords||{}))if(/^__(?:pre|post)\d+$/.test(k)&&Array.isArray(v))sp[k]=v.map(rcChord);
-    return {id:rcId(sec.id),type:SECTION_TYPES.includes(sec.type)?sec.type:'Verse',label:rcText(sec.label,160),lines,_spacerChords:sp};
+    return {id:rcId(sec.id),type:SECTION_TYPES.includes(sec.type)?sec.type:'Verse',label:rcText(sec.label,160),lines,_spacerChords:sp,...(typeof METERS!=='undefined'&&METERS[sec.meter]?{meter:sec.meter}:{})};
   });
   const result={id:rcId(s.id),title:rcText(s.title,300)||'Importierter Song',artist:rcText(s.artist,300),key:ALL_KEYS.includes(s.key)?s.key:'C',
     bpm: Number.isFinite(s.bpm)&&s.bpm>0?s.bpm:null,createdAt:Number.isFinite(Date.parse(s.createdAt))?new Date(s.createdAt).toISOString():new Date().toISOString(),
@@ -49,6 +49,7 @@ async function rcSanitizeSong(s){
     }
   }
   if(typeof s.favorite==='boolean')result.favorite=s.favorite;
+  if(s.chordLengths===true)result.chordLengths=true;
   if(typeof s.meter==='string'&&/^\d{1,2}\/\d{1,2}$/.test(s.meter))result.meter=s.meter;
   for(const key of ['lineBars','scrollSpeed','chordSec'])if(Number.isFinite(s[key])&&s[key]>0)result[key]=s[key];
   if(Number.isInteger(s.capo)&&s.capo>=0&&s.capo<=11)result.capo=s.capo;

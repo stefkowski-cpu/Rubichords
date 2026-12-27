@@ -73,6 +73,12 @@ const HELP_TOPICS = {
     ['Takt', 'Die Länge richtet sich nach dem Tempo des Songs.'],
     ['Sek.', 'Die Länge bleibt immer gleich.'],
     ['Gut zu wissen', 'Wann der Akkord wechselt, ändert sich dadurch nicht.']]],
+  bars: ['Takt, Akkordlängen und Metronom', [
+    ['Taktart', 'Sagt, wie gezählt wird. Die meisten Songs stehen im 4/4.'],
+    ['Akkordlängen', 'Eingeschaltet kann jeder Akkord eigene Takte bekommen. Im Editor den Akkord antippen, dann „Länge“.'],
+    ['Mittippen', 'Der Song läuft mit Klick. Tippe, sobald der Akkord wechselt, und die Längen sind gespeichert.'],
+    ['Taktleiste', 'Zeigt vier Takte. Der umrandete läuft gerade, die Punkte sind die Schläge.'],
+    ['Metronom', 'Klickt im Tempo des Songs, mit oder ohne Akkordtöne. Einzählen kannst du ein oder zwei Takte.']]],
   pedal: ['Pedal und Fernbedienung', [
     ['Verbinden', 'Pedal im Tastatur-Modus per Bluetooth koppeln. Bild- und Pfeiltasten funktionieren sofort.'],
     ['Anlernen', 'Aktion wählen, dann einmal treten oder die Taste drücken.'],
@@ -104,7 +110,7 @@ const HELP_TOPICS = {
     ['Schutz vor dem Löschen', 'Der Browser räumt deine Songs dann nicht weg, wenn der Platz knapp wird. Ein Backup ersetzt das nicht.'],
     ['Wichtig', 'Löschst du die Browserdaten selbst, sind die Songs ohne Backup verloren.']]],
 };
-const HELP_ORDER = [['Songs', ['home', 'sets', 'folders', 'add', 'review', 'song', 'edit', 'mic', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];
+const HELP_ORDER = [['Songs', ['home', 'sets', 'folders', 'add', 'review', 'song', 'edit', 'mic', 'credits']], ['Spielen', ['play', 'mode', 'views', 'length', 'bars', 'pedal']], ['Akkorde und Ideen', ['grips', 'jam', 'recorder']], ['App', ['backup', 'prefs']]];
 const HELP_VIEWS = { setlistView: 'sets', stageView: 'sets', songView: 'song', viewPlay: 'play', viewChords: 'grips', viewJam: 'jam', jamRecorderView: 'recorder', prefsSheet: 'prefs', storageView: 'backup', reviewView: 'review' };
 
 const helpPref = key => { try { return rcStore.getItem(key); } catch (_) { return null; } };

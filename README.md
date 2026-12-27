@@ -1,4 +1,4 @@
-# RubiChord · 0.10.3 (interne Entwicklungsversion)
+# RubiChord · 0.11.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -86,6 +86,15 @@ Credits öffnen als Blatt zum Lesen und werden erst auf Wunsch bearbeitet (entsp
 
 ### 0.9.0 – Griffe vor der Auswahl ansehen
 In „Kann ich“ lassen sich die Griffe vor der Auswahl ansehen: „Griffe zeigen“ macht aus den Akkorden Kacheln mit Griffbild (wird gemerkt), sonst erscheint der Griff beim Darüberfahren mit der Maus oder beim Halten mit dem Finger. Ein Tipp oder Klick wählt weiterhin sofort aus. Gezeigt wird Gitarre oder Klavier wie im Editor, umschaltbar direkt über den Kacheln. Entspricht SongChord v79.
+
+### 0.11.0 – Akkordlängen, Taktleiste und Metronom
+- **Akkordlängen (Schalter pro Song, anfangs aus):** Jeder Akkord kann eine eigene Länge bekommen: ½, 1, 2 oder 4 Takte oder einzelne Schläge. Gespeichert werden nur Abweichungen (`len`, `newBar`, `wait` am Akkord, `meter` am Abschnitt, `chordLengths` am Song). Ausgeschaltet läuft alles wie bisher, die Werte bleiben erhalten.
+- **Editor:** Knopf „Länge“ mit „Danach neuer Takt“, „Hier warten“ und Übertragen auf gleiche Abschnitte. Hinweise bei unvollständigen Takten und Zeilen ohne Akkord. Taktart pro Abschnitt.
+- **Mittippen:** Der Song läuft mit Klick, jeder Tipp (auch Pedal oder Leertaste) holt den nächsten Akkord und speichert die Länge. Rückgängig möglich.
+- **Eine Uhr für alles:** Ton, Text, Taktleiste und Metronom laufen auf demselben Schlag, ohne Verzug über den Song. Mit Akkordlängen folgt auch „Nur Text“ den Akkorden.
+- **Taktleiste:** vier Takte des Abschnitts mit Schlägen, antippbar. Taktstriche im Text zuschaltbar.
+- **Metronom:** Klick, Holzblock, Rimshot, Shaker, Triangel, Schlagzeug oder stumm, eigene Lautstärke, 0 bis 2 Takte Einzählen. Alle Klänge werden im Gerät erzeugt.
+- **Taktarten:** zusätzlich 12/8, 5/4 (3 + 2) und 7/8 (2 + 2 + 3).
 
 ### 0.10.3 – Korrekturen aus der Prüfung vom 27.12.2026
 - **Dateien und Backup:** Vergleich berücksichtigt Taktart, Zwischenzeilen, Credits, Griffe und Bild. „Ersetzen“ ersetzt ganz. Mitgebrachte Setlists zeigen nach dem Kopieren auf die Kopie, auch beim Zusammenführen eines Backups.
