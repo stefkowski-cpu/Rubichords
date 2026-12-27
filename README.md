@@ -1,4 +1,4 @@
-# RubiChord · 0.3.0 (interne Entwicklungsversion)
+# RubiChord · 0.4.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -50,6 +50,9 @@ Die PWA verwendet einen eigenen Cache und relative App-Identität.
 Die Tests verwenden neutrale, eigene Testtexte und isolierte Akkorde.
 
 ## Versionen
+- **0.4.0** – Neue Startseite: letzter Song groß, darunter alle Songs als Stapel mit
+  ihren ersten vier Akkorden; Sortierung als Auswahl, „Kann ich“ als Filter, Wechsel
+  zwischen Akkordfarben und eigenen Bildern als Icon (entspricht SongChord v74).
 - **0.3.0** – IndexedDB-Bibliothek, Speicherstatus, externe Backups, atomarer Restore, einzelne Songdateien und Erinnerungen.
 - **0.2.0** – Player per Pedal, Fernbedienung und MIDI steuern, mit Anlernen
   (entspricht SongChord v73). Angelernte Signale sind im Backup enthalten.
