@@ -1,4 +1,4 @@
-# RubiChord · 0.11.1 (interne Entwicklungsversion)
+# RubiChord · 0.12.0 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -19,7 +19,7 @@ Keyboard-Taste). Andere Signale werden unter Einstellungen → „Pedal & Fernbe
 angelernt und getestet. MIDI nutzt die Web-MIDI-API des Browsers und fehlt in Safari.
 
 Keine KI- oder Webseitenimporte, kein Server-Backend, keine Gerätefreigabe,
-keine Benutzerkonten, keine Cloud, keine Online-Metadaten oder Cover-Abfragen.
+keine Benutzerkonten, keine Cloud, keine automatischen Songseiten- oder Cover-Abfragen. Optionale Online-Metadaten aus Wikidata (CC0) und bewusste externe DuckDuckGo-Recherche; keine Übertragung kopierter Inhalte.
 Die bisherige externe Sprachmodell-Abhängigkeit ist entfernt; Recordertexte werden
 manuell ergänzt. Die Oberfläche nutzt Systemschriften.
 
@@ -128,3 +128,12 @@ In „Kann ich“ lassen sich die Griffe vor der Auswahl ansehen: „Griffe zeig
 - **Wischen in der Songliste** (Touch): nach links Papierkorb mit sofortigem Löschen und 6 Sekunden „Rückgängig“, nach rechts Bearbeiten und Setlist.
 - **Akkorde einspielen:** Im Editor hört „Spielen“ über das Mikrofon zu und setzt den erkannten Akkord ans gewählte Wort; ähnliche Akkorde stehen zur Korrektur daneben. Auswertung nur auf dem Gerät, keine Aufnahme.
 - Setlists sind im Backup enthalten. Entspricht SongChord v80.
+
+
+### 0.12.0 – Songrecherche und direkter Einstieg in die Importvorschau
+- Lokale Songvorschläge plus optionale, debounced Wikidata-Metadatensuche (nur Titel und Interpret, keine Cover, kein Songmaterial). Die direkte Eingabe bleibt immer möglich.
+- Quellen suchen öffnet DuckDuckGo in einem Browser-Tab; im vorbereiteten Dialog stehen Titel, Interpret, Einfügen und Weitersuchen. Nur nach Nutzertipp wird die Zwischenablage gelesen. Kein automatischer Webseitenabruf.
+- Recherchekontext überlebt Neuladen im selben Tab (sessionStorage, 24 Stunden), nicht garantiert einen vollständigen Verlust der Browsersitzung. Kein leeres Songobjekt bei Abbruch. Mehrfenster-Datenhaltung bleibt unverändert.
+- Aktueller Stand der eigenen DDG-Linkliste: nicht implementiert, da kein freigegebener verlässlicher Zugang zur regulären Trefferliste bestätigt ist.
+- Native Entwicklungsbasis unter native/ (Capacitor 8, Browser-Plugin); native Builds und Gerätetests offen.
+- Wikidata-Daten: https://www.wikidata.org/wiki/Wikidata:Licensing; API-Nutzung: https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines. Live-Dienst und CORS vor Freigabe auf Zielgeräten prüfen; keine SLA.

@@ -1,11 +1,11 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.11.1, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.12.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
 - [x] Einheitliche Marke RubiChord, eigene App-Identität, Cache- und Speicherpräfixe.
-- [x] KI-/Web-/URL-Import, Online-Suche, Server- und Synchronisationsmodule entfernt.
+- [x] KI-/automatisierte Web-/URL-Importe, Server- und Synchronisationsmodule entfernt.
 - [x] Drei lokale Einstiege: manuell, Zwischenablage, Datei.
 - [x] Akkordfarben-Cover als Standard; eigene Bilder optional.
 - [x] Musikalische Module aus v72 übernommen; 17 bisherige lokale Regressionstests laufen.
@@ -25,6 +25,13 @@ Stand: 0.11.1, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Echte iOS-PWA-Navigation, Offline-Modus, Audio, Mikrofon und App-Updates testen.
 - [ ] UX-Prüfung aller übernommenen Funktionen, insbesondere Bibliothek, Jam, Editor, Player und bevorzugte Songs.
 - [ ] Sicherheitsaudit des Importers, Schema/Größenlimits, Restore-Abbruch und Speicherausfall testen.
+
+- [x] Songrecherche: lokale und optionale Wikidata-Metadatensuche (CC0), externe DuckDuckGo-Suche ohne Webseitenabruf, vorausgefüllter Einfügedialog und Rückkehrkontext im selben Tab.
+- [ ] Wikidata Live-Antworten, CORS, API-Nutzungsbedingungen, Rate-Limits, Datenschutz und Dienstverfügbarkeit auf echten Geräten prüfen; kein SLA.
+- [ ] Eigene Top-5-DuckDuckGo-Linkliste nur mit zulässigem, verlässlichem Zugang; aktuell direkter Browser.
+- [x] Capacitor-Entwicklungsgerüst mit Browser-Adapter; Webassets-Aufbereitung lokal geprüft.
+- [ ] Android/iOS-Builds, Systembrowser, Rückkehr nach Betriebssystem-Prozessabbruch und native Zwischenablage (UIPasteControl/Android), Geräte- und Store-Tests.
+- [ ] iOS Share Extension / Android ACTION_SEND (Mit RubiChord teilen).
 
 ## Rechte, Datenschutz und Marke
 - [x] 20 historische Beispielsongs mit strukturierten Credits und Quellenliste (SONG_LICENSES.md); keine privaten Nutzerdaten.

@@ -10,6 +10,8 @@ Cloudanbieter auswählen. RubiChord betreibt dafür keinen Cloudspeicher.
 Beim Update bleiben alte lokale Daten als Rückfallebene erhalten; bei
 Speicherfehlern können getrennte lokale Notfall-Arbeitskopien entstehen.
 
+Optional: Bei aktivierter Online-Vorschlagssuche werden Suchbegriffe (Titel/Interpret) und technisch notwendige Verbindungsdaten an Wikidata übermittelt. Bei bewusstem Öffnen der Websuche erhält DuckDuckGo die Suchanfrage; auf externen Seiten gelten deren Datenschutzbedingungen. Die Zwischenablage wird ausschließlich nach ausdrücklichem Einfügen gelesen und der Song lokal verarbeitet. Keine Songinhalte werden an diese Anbieter übertragen. Vor Veröffentlichung Anbieterbedingungen, Datenschutzinformationen, Kontakt und Einstellungen abschließend prüfen.
+
 Vor Veröffentlichung zu ergänzen und rechtlich zu prüfen:
 - Verantwortlicher, Anbieteranschrift, Kontakt, gegebenenfalls Register- und Steuerangaben.
 - Datenschutzinformationen zum konkreten Hosting/Vertrieb, Plattformdiensten,

@@ -31,6 +31,7 @@ const HELP_TOPICS = {
     ['Am besten klappt es', 'mit einem Instrument, ruhiger Umgebung und dem Gerät in der Nähe.'],
     ['Privat', 'Der Ton wird nur auf deinem Gerät ausgewertet und nicht aufgenommen.']]],
   add: ['Neuer Song', [
+    ['Quellen suchen', 'Tippe Titel oder Interpret ein. Optional liefert Wikidata reine Metadaten; die Websuche öffnet DuckDuckGo im Browser. Nach dem Kopieren zulässiger Inhalte kommst du direkt zu „Song erstellen“ zurück. Titel und Interpret sind schon gesetzt.'],
     ['Selbst schreiben', 'Text eingeben und Akkorde auf die Wörter setzen.'],
     ['Text einfügen', 'Kopierten Text mit Akkorden einfügen. RubiChord erkennt die Akkorde, du prüfst sie danach.'],
     ['Datei öffnen', 'Textdatei, ChordPro, Songdatei oder Backup. RubiChord erkennt selbst, was es ist.'],
