@@ -962,6 +962,7 @@ body.song-editing #headerActions .grow { flex: 1; }
 .pl-rows .opt-round { min-width: 44px; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; border: 0; }
 .pl-rows .opt-len { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 14px; padding: 8px 0 6px; }
 .opt-len > span:first-child { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; }
+.opt-len b { font-weight: inherit; white-space: nowrap; }
 .opt-len em { text-align: right; font-variant-numeric: tabular-nums; }
 .opt-unit { display: flex; padding: 2px; border-radius: 10px; background: var(--surface); }
 .opt-unit button { min-width: 50px; min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); position: relative; }
@@ -1157,7 +1158,50 @@ button.ed-grip { position: relative; }
 .rc-meter{height:8px;border-radius:20px;background:var(--surface-2);overflow:hidden}.rc-meter span{display:block;height:100%;background:#238a86;width:0%}.rc-check{display:flex;align-items:center;gap:10px}.rc-check input{width:20px;height:20px;flex:none;accent-color:var(--accent-fill)}
 .rc-boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px}.rc-boot .rc-box{max-width:440px}.rc-warning{position:fixed;top:calc(var(--sat) + 52px);left:0;right:0;z-index:9900;padding:10px;background:var(--surface);border:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:8px}.rc-warning span{flex-basis:100%}.rc-boot[hidden],.rc-warning[hidden],#rcExportActions[hidden],#rcQuotaWrap[hidden]{display:none!important}
 
-.credits-fields{display:grid;gap:8px;max-height:56vh;overflow:auto}.credits-editor{margin:8px 0}.credits-line{font-size:.77rem;opacity:.76;margin:14px 0}.credits-line[hidden]{display:none!important}.folder-choice{cursor:pointer;display:flex;align-items:center;gap:12px}.folder-choice input{width:22px;height:22px;accent-color:var(--accent);flex:none}.move-folder-list{max-height:46vh;overflow:auto}#moveFolderCount{font-size:.9rem;color:var(--ink-2)}
+/* Hilfe */
+#helpBtn .q { width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 50%; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center; }
+body[data-view=viewPlay] #helpBtn, body.song-editing #helpBtn { display: none; }
+.help-mark { position: relative; flex: none; display: inline-block; width: 22px; height: 22px; margin-left: 8px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 19px; text-align: center; color: var(--ink-2); vertical-align: middle; }
+.help-mark::after { content: ''; position: absolute; inset: -11px; }
+.help-mark:active { background: var(--surface-2); }
+body.help-off .help-mark { display: none; }
+.pl-head .icon-btn .q { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; }
+.help-points { margin: 0; } .help-points > div { padding: 10px 0; } .help-points > div + div { border-top: 1px solid var(--line); }
+.help-points dt { font-size: 16px; font-weight: 700; } .help-points dd { margin: 2px 0 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.help-wide { width: 100%; margin-top: 12px; } .help-wide.first { margin-top: 0; }
+#helpModal { z-index: 320; } #helpModal .help-note { margin: 10px 2px 14px; font-size: 14px; line-height: 1.45; } #helpModal .help-lead { margin: 0 0 16px; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.help-list { margin-bottom: 14px; padding: 0 14px; border-radius: 16px; background: var(--surface-2); }
+.help-list button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; font-size: 16px; text-align: left; } .help-list button + button { border-top: 1px solid var(--line); } .help-list .i { width: 16px; height: 16px; color: var(--ink-2); }
+#tourRing { position: fixed; z-index: 330; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent-fill), 0 0 0 9999px rgba(10,11,22,.5); transition: left .2s, top .2s, width .2s, height .2s; }
+#tourCard { position: fixed; z-index: 331; width: min(340px, calc(100vw - 24px)); padding: 12px 16px 16px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(10,11,22,.45); outline: none; }
+#tourRing[hidden], #tourCard[hidden] { display: none; }
+.tour-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-2); } .tour-end { min-height: 44px; margin: -4px -8px -4px 0; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+#tourCard h3 { font-size: 18px; font-weight: 700; } #tourCard p { margin: 4px 0 14px; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+.tour-nav { display: flex; gap: 8px; } .tour-nav .btn { flex: 1; min-height: 46px; }
+[data-layout=land] .pl-head { flex-direction: column; }
+/* Querformat am Smartphone: flache Karte */
+@media (max-height: 480px) { #tourCard { width: min(400px, calc(100vw - 24px)); padding: 6px 14px 12px; } #tourCard h3 { font-size: 16px; } #tourCard p { margin: 2px 0 8px; font-size: 15px; } .tour-nav .btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { #tourRing { transition: none; } }
+@media (max-width: 480px) { #jamInstrumentSelect { max-width: 168px; } }
+@media (max-width: 699px) { body[data-view=listView][data-home] #helpBtn { border-radius: 50%; background: var(--surface); } }
+/* Credits: lesen und bearbeiten */
+.credits-line { display: block; width: 100%; min-height: 44px; padding: 10px 2px; margin: 8px 0; font-size: 14px; line-height: 1.45; text-align: left; color: var(--ink-2); }
+.credits-line[hidden] { display: none !important; }
+.credits-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin-top: 8px; padding: 0 12px 0 14px; border-radius: var(--r); background: var(--surface); text-align: left; }
+.credits-row em { flex: 1; min-width: 0; font-style: normal; text-align: right; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.credits-row .i { flex: none; width: 16px; height: 16px; color: var(--ink-2); }
+.credits-box #creditsSong { margin: -8px 0 12px; }
+.credits-list { margin: 0; padding: 0 14px; border-radius: 16px; background: var(--surface-2); }
+.credits-list > div { padding: 11px 0; } .credits-list > div + div { border-top: 1px solid var(--line); }
+.credits-list dt { font-size: 13px; font-weight: 600; color: var(--ink-2); } .credits-list dd { margin: 2px 0 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.credits-list a { display: inline-block; padding: 6px 0; color: var(--accent); font-weight: 600; }
+.credits-box .credits-note { margin: 12px 2px; font-size: 14px; line-height: 1.45; }
+.credits-box > #creditsBody > .btn { width: 100%; margin-top: 12px; }
+.credits-label { display: block; margin: 0 2px 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.credits-field { margin-bottom: 14px; }
+.modal-box .credits-field textarea { display: block; width: 100%; min-height: 48px; height: 48px; padding: 12px 14px; font-size: 16px; line-height: 1.4; resize: none; overflow: hidden; }
+.credits-quick { display: flex; margin: 6px 0 0; } .credits-quick button { position: relative; max-width: 100%; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder-choice{cursor:pointer;display:flex;align-items:center;gap:12px}.folder-choice input{width:22px;height:22px;accent-color:var(--accent);flex:none}.move-folder-list{max-height:46vh;overflow:auto}#moveFolderCount{font-size:.9rem;color:var(--ink-2)}
 </style>
 </head>
 <body data-view="listView">
@@ -1213,11 +1257,13 @@ button.ed-grip { position: relative; }
       <button type="button" data-nav-target="navJam" onclick="selectHeaderNav('navJam')"><svg class="i"><use href="#i-jam"/></svg>Jam Board</button>
       <button type="button" data-nav-target="navRec" onclick="selectHeaderNav('navRec')"><svg class="i"><use href="#i-mic"/></svg>Recorder</button>
       <button type="button" data-nav-target="navPrefs" onclick="selectHeaderNav('navPrefs')"><svg class="i"><use href="#i-gear"/></svg>Einstellungen</button>
+      <button type="button" onclick="closeHeaderNav();openHelpOverview()"><svg class="i"><use href="#i-info"/></svg>Hilfe</button>
     </div>
   </details>
   <button class="icon-btn" id="backBtn" onclick="navigateBack()" aria-label="Zur&uuml;ck" hidden><svg class="i"><use href="#i-back"/></svg></button>
   <h1 class="title" id="headerTitle">Songkatalog</h1>
   <div class="actions" id="headerActions"></div>
+  <button class="icon-btn" id="helpBtn" type="button" data-help="here" aria-label="Hilfe zu dieser Seite" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span></button>
   <button class="icon-btn" id="darkModeToggle" onclick="toggleDarkMode()" aria-label="Hell/Dunkel umschalten"></button>
   <button class="icon-btn" id="addSongBtn" onclick="addSong()" aria-label="Neuen Song hinzufügen"><svg class="i"><use href="#i-plus"/></svg></button>
 </header>
@@ -1252,7 +1298,7 @@ button.ed-grip { position: relative; }
     <div id="songHero"></div>
     <div class="catalog-views" id="catalogViews" role="group" aria-label="Songs sortieren und filtern" hidden></div>
     <div class="list-toolbar catalog-toolbar" id="listToolbar">
-      <button class="btn quiet" onclick="createFolder()"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Ordner erstellen</button>
+      <button class="btn quiet" onclick="createFolder()"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Ordner erstellen</button><button type="button" class="help-mark" data-help="folders" aria-label="Hilfe: Ordner">?</button>
     </div>
     <div id="songListContainer"></div>
    </div>
@@ -1285,7 +1331,7 @@ button.ed-grip { position: relative; }
     </div>
   </div>
   <div id="rvStatus" aria-live="polite"></div>
-  <p class="rv-hint">Tippe auf eine Zeile, um sie zu bearbeiten.</p>
+  <p class="rv-hint">Tippe auf eine Zeile, um sie zu bearbeiten.<button type="button" class="help-mark" data-help="review" aria-label="Hilfe: Import prüfen">?</button></p>
   <div id="rvList"></div>
   <div class="rv-bar">
     <button class="btn quiet" type="button" onclick="discardReview()" id="rvReject">Verwerfen</button>
@@ -1315,12 +1361,12 @@ button.ed-grip { position: relative; }
       <div class="field"><label for="songMeterSelect">Taktart</label><select id="songMeterSelect" onchange="setTempo({ meter: this.value }, true)"><option>4/4</option><option>3/4</option><option>6/8</option></select></div>
     </div>
     <textarea id="songNotesField" class="song-notes-field" rows="1" placeholder="Notizen, Kapo &hellip;" aria-label="Notizen" oninput="autoGrowTextarea(this)" onblur="onNotesBlur(this.value)"></textarea>
-    <details class="credits-editor"><summary>Credits</summary><button type="button" class="btn quiet" onclick="openCredits(currentSongId)">Credits bearbeiten</button></details>
+    <button type="button" class="credits-row" onclick="openCredits(currentSongId, true)"><span>Credits</span><em id="creditsRowText">Hinzufügen</em><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <p id="songHint"></p>
     <div id="songDoc"><div id="edMirror" aria-hidden="true"></div><textarea id="edText" aria-label="Liedtext mit Akkorden" placeholder="Liedtext eingeben oder einf&uuml;gen &hellip;" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea><div id="edLayer"></div></div>
   </div>
   <div id="songSheet" class="song-show"></div>
-  <p id="songCreditsLine" class="song-show credits-line" hidden></p>
+  <button type="button" id="songCreditsLine" class="song-show credits-line" onclick="openCredits(currentSongId)" hidden></button>
   <div id="songDock"></div>
 </main>
 
@@ -1329,6 +1375,7 @@ button.ed-grip { position: relative; }
   <header class="pl-head">
     <button class="icon-btn" type="button" onclick="exitPlayScreen()" aria-label="Zur&uuml;ck"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="pl-titles"><h2 class="play-title" id="playScreenTitle">Song</h2><div class="play-sub" id="playScreenSub"></div></div>
+    <button class="icon-btn pl-help" type="button" data-help="play" aria-label="Hilfe zum Player" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span></button>
     <button class="icon-btn pl-opt" type="button" onclick="openPlayerSheet()" aria-label="Wiedergabe einstellen" aria-haspopup="dialog"><svg class="i"><use href="#i-gear"/></svg></button>
   </header>
   <div class="pl-text">
@@ -1372,6 +1419,7 @@ button.ed-grip { position: relative; }
   <div class="jam-create-song-row"><small id="jamSequenceCount" aria-live="polite">0 Akkorde</small><button class="btn primary" id="jamCreateSongBtn" onclick="createSongFromJam()" disabled><svg class="i"><use href="#i-songs"/></svg>Song erstellen</button></div>
   <div id="jamPianoPreview" class="piano-preview" hidden></div><div id="jamChordBlocks"></div>
   <div class="jam-legend" id="jamLegend">
+    <button type="button" class="help-mark" data-help="jam" aria-label="Hilfe: Jam Board">?</button>
     <span><i class="jam-legend-dot" style="background:#22c55e"></i>starker &Uuml;bergang</span>
     <span><i class="jam-legend-dot" style="background:#eab308"></i>gut</span>
     <span><i class="jam-legend-dot" style="background:#f97316"></i>Ausweich</span>
@@ -1439,35 +1487,16 @@ button.ed-grip { position: relative; }
     </div>
   </div>
 
-  <!-- INFO MODAL -->
-  <div class="jr-info-modal" id="jr_infoModal" onclick="jr_onInfoBackdrop(event)">
-    <div class="jr-info-content" onclick="event.stopPropagation()">
-      <button class="icon-btn jr-info-close" onclick="jr_closeInfoModal()" aria-label="Schlie&szlig;en"><svg class="i"><use href="#i-close"/></svg></button>
-      <h2>So funktioniert der Jam Recorder</h2>
-
-      <h3>Akkorde aufnehmen</h3>
-      <ul>
-        <li>Spiele dein Instrument (Gitarre, Piano) klar und gut h&ouml;rbar ins Mikro.</li>
-        <li>Einzelne Akkorde werden automatisch erkannt.</li>
-        <li>&Uuml;ber dem Record-Button l&auml;sst sich die Mindestdauer pro Akkord einstellen (k&uuml;rzere Werte f&uuml;r schnelle Wechsel).</li>
-        <li>Nach Stopp: Akkordfolge, Tonart und BPM werden angezeigt.</li>
-        <li>Akkorde k&ouml;nnen einzeln korrigiert werden.</li>
-      </ul>
-
-      <h3>Ergebnis speichern</h3>
-      <ul><li>Eigenen Text eingeben und die Akkordfolge als Song übernehmen.</li><li>Audio separat lokal speichern, abspielen und exportieren.</li></ul>
-      <h3>Bekannte Grenzen</h3>
-      <ul>
-        <li>Funktioniert am besten bei Solo-Instrument + klarer Stimme.</li>
-        <li>Gesang ist schwerer zu transkribieren als gesprochener Text.</li>
-        <li>Bei mehreren Instrumenten gleichzeitig kann die Akkorderkennung ungenau werden.</li>
-      </ul>
-    </div>
-  </div>
 </div>
 
 <!-- VIEW: EINSTELLUNGEN -->
 <main class="view" id="prefsSheet">
+  <h2 class="prefs-section-title">Hilfe</h2>
+  <div class="prefs-card">
+    <button class="row-btn" type="button" onclick="startTour()"><svg class="i"><use href="#i-play"/></svg><span>Einführung starten<small>Etwa zwei Minuten, jederzeit abbrechbar</small></span></button>
+    <button class="row-btn" type="button" onclick="openHelpOverview()"><svg class="i"><use href="#i-info"/></svg><span>Alle Hilfethemen<small>Kurze Erklärungen zum Nachschlagen</small></span></button>
+    <label class="switch"><input type="checkbox" role="switch" id="helpMarksToggle" onchange="setHelpMarks(this.checked)" checked>Fragezeichen an den Funktionen</label>
+  </div>
   <h2 class="prefs-section-title">Darstellung</h2>
   <div class="prefs-card"><div class="seg" id="themeSeg">
     <button data-theme="dark" onclick="setTheme('dark')"><svg class="i"><use href="#i-moon"/></svg>Dunkel</button>
@@ -1491,7 +1520,7 @@ button.ed-grip { position: relative; }
   </div>
   <h2 class="prefs-section-title">&Uuml;ber die App</h2>
   <div class="credits">
-    <p>RubiChord · 0.6.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
+    <p>RubiChord · 0.7.0 – Songs, Akkorde und Musik lokal bearbeiten und spielen.</p>
     <p>Importiere ausschließlich Inhalte, für deren Nutzung du berechtigt bist. Inhalte bleiben auf deinem Gerät. Keine Konten oder Cloud.</p>
     <p>Instrumentaufnahmen: <a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">Quellen und Lizenz</a> (CC BY 3.0). E-Piano und Ambient-Synth werden modelliert.</p>
     <p><a href="LEGAL.md">Datenschutz, Impressum und Nutzungsbedingungen – Entwurf</a></p>
@@ -1508,7 +1537,7 @@ button.ed-grip { position: relative; }
     <p id="rcPersistence" class="rv-hint">Daten bleiben auf diesem Gerät.</p>
     <button class="btn quiet" onclick="requestDurableStorage()">Dauerhaften Speicher anfragen</button>
   </div>
-  <h2 class="prefs-section-title">Datensicherung</h2>
+  <h2 class="prefs-section-title">Datensicherung<button type="button" class="help-mark" data-help="backup" aria-label="Hilfe: Speicher und Backup">?</button></h2>
   <div class="prefs-card rc-box">
     <strong id="rcLastBackup">Noch kein Backup erstellt</strong><small id="rcBackupInfo">Sichere eine Datei außerhalb der App.</small>
     <button class="btn" id="rcPrepareBtn" onclick="exportAllSongs()">Jetzt Backup erstellen</button>
@@ -1547,7 +1576,7 @@ button.ed-grip { position: relative; }
   <div class="grip-filters"><button data-grip-filter="all" aria-pressed="true" onclick="gripFilter('all')">Alle</button><button data-grip-filter="standard" aria-pressed="false" onclick="gripFilter('standard')">Standard</button><button id="gripCustomFilter" data-grip-filter="custom" aria-pressed="false" onclick="gripFilter('custom')">Eigene Griffe</button><span id="gripCount" class="grip-muted"></span></div>
   <div id="gripLibraryList" class="grip-library"></div><button id="gripMore" class="btn quiet" onclick="gripMore()" hidden>Weitere Griffe anzeigen</button>
   <section id="gripEditorPanel" class="grip-editor">
-    <div class="grip-top"><h2 id="gripEditorTitle">Neuer Griff</h2><button class="btn quiet" onclick="gripNew()">Leeren</button></div>
+    <div class="grip-top"><h2 id="gripEditorTitle">Neuer Griff</h2><button type="button" class="help-mark" data-help="grips" aria-label="Hilfe: Akkorde und Griffe">?</button><button class="btn quiet" onclick="gripNew()">Leeren</button></div>
     <div class="grip-context">
       <label>Tonart<select id="gripKey" aria-label="Tonart" onchange="gripSetKey(this.value)"><option value="">Frei</option></select></label>
       <label id="gripCapoLabel">Kapodaster<select id="gripCapo" aria-label="Kapodaster" onchange="gripSetCapo(this.value)"><option value="0">Ohne Kapo</option><option value="1">Bund 1</option><option value="2">Bund 2</option><option value="3">Bund 3</option><option value="4">Bund 4</option><option value="5">Bund 5</option><option value="6">Bund 6</option><option value="7">Bund 7</option><option value="8">Bund 8</option><option value="9">Bund 9</option><option value="10">Bund 10</option><option value="11">Bund 11</option><option value="12">Bund 12</option></select></label>
@@ -1601,7 +1630,7 @@ button.ed-grip { position: relative; }
 <!-- PEDAL -->
 <div class="modal-overlay" id="pedalModal">
   <div class="modal-box pl-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pedalTitle">
-    <div class="pl-sheet-head"><h3 id="pedalTitle">Pedal &amp; Fernbedienung</h3><button type="button" class="btn-cancel" onclick="closePedalSetup()">Fertig</button></div>
+    <div class="pl-sheet-head"><h3><span id="pedalTitle">Pedal &amp; Fernbedienung</span><button type="button" class="help-mark" data-help="pedal" aria-label="Hilfe: Pedal und Fernbedienung">?</button></h3><button type="button" class="btn-cancel" onclick="closePedalSetup()">Fertig</button></div>
     <div id="pedalBody"></div>
     <p id="pedalSeen" role="status" aria-live="polite"></p>
   </div>
@@ -1631,7 +1660,7 @@ button.ed-grip { position: relative; }
 
 <div class="modal-overlay top" id="pasteModal">
   <div class="modal-box">
-    <h3>Text &amp; Akkorde einfügen</h3>
+    <h3>Text &amp; Akkorde einfügen<button type="button" class="help-mark" data-help="add" aria-label="Hilfe: Neuer Song">?</button></h3>
     <button class="btn quiet paste-clip" id="pasteClipBtn" onclick="pasteFromClipboard()"><svg class="i"><use href="#i-paste"/></svg>Aus Zwischenablage einf&uuml;gen</button>
     <textarea id="pasteTextarea" aria-label="Liedtext mit Akkorden" onpaste="pasteChordText(event)" placeholder="[Verse 1]&#10;Am        F&#10;Hier steht der Text&#10;&#10;[Chorus]&#10;Refrain Text hier"></textarea>
     <p id="pasteHint">Vor dem Speichern siehst du das Ergebnis und kannst es bearbeiten.</p>
@@ -1676,10 +1705,17 @@ button.ed-grip { position: relative; }
   </div>
 </div>
 
-<div class="modal-overlay" id="creditsModal"><div class="modal"><h3 id="creditsTitle">Credits</h3><div class="credits-fields"><label class="field"><span>Musik</span><input id="credit-music" maxlength="2000"></label><label class="field"><span>Text</span><input id="credit-lyrics" maxlength="2000"></label><label class="field"><span>Bearbeitung / Übersetzung</span><input id="credit-arrangement" maxlength="2000"></label><label class="field"><span>Quelle</span><input id="credit-source" maxlength="2000"></label><label class="field"><span>Copyright-Hinweis</span><input id="credit-copyright" maxlength="2000"></label><label class="field"><span>Rechte</span><select id="credit-rights"><option value="unknown">Unbekannt</option><option value="public-domain">Gemeinfrei</option><option value="own">Eigenes Werk</option><option value="permission">Mit Erlaubnis</option></select></label></div><button class="btn" id="creditsSave" onclick="saveCredits()">Speichern</button><button class="btn quiet btn-cancel" onclick="closeCredits()">Schließen</button></div></div>
+<div class="modal-overlay" id="creditsModal">
+  <div class="modal-box pl-sheet credits-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+    <div class="pl-sheet-head"><h3><span id="creditsTitle">Credits</span><button type="button" class="help-mark" data-help="credits" aria-label="Hilfe: Credits">?</button></h3><button type="button" class="btn-cancel" id="creditsClose" onclick="closeCredits()">Fertig</button></div>
+    <p id="creditsSong"></p>
+    <div id="creditsBody"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="moveFolderModal">
   <div class="modal-box">
-    <h3>Ordner zuordnen</h3>
+    <h3>Ordner zuordnen<button type="button" class="help-mark" data-help="folders" aria-label="Hilfe: Ordner">?</button></h3>
     <div class="move-folder-list" id="moveFolderList"></div>
     <p id="moveFolderCount" role="status"></p><button class="btn quiet" onclick="clearFolderSelection()">Alle Zuordnungen entfernen</button>
     <div class="modal-actions"><button class="btn-cancel" onclick="closeMoveFolderModal()">Abbrechen</button><button class="btn-primary" onclick="applyFolderSelection()">Speichern</button></div>
@@ -1716,7 +1752,14 @@ button.ed-grip { position: relative; }
 <div id="printSheet"></div>
 
 <script src="library-store.js?v=3"></script>
-<script src="storage.js?v=5"></script>
+<script src="storage.js?v=6"></script>
+<script src="help.js?v=1"></script>
+<div class="modal-overlay" id="helpModal">
+  <div class="modal-box pl-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="pl-sheet-head"><h3 id="helpTitle">Hilfe</h3><button type="button" class="btn-cancel" onclick="closeHelp()">Schließen</button></div>
+    <div id="helpBody"></div>
+  </div>
+</div>
 <script id="rcAppSource" type="text/plain">
 // ===============================================
 // DATA
@@ -1747,27 +1790,79 @@ function normalizeCredits(value){
  if(Object.prototype.hasOwnProperty.call(CREDIT_RIGHTS,value.rights))out.rights=value.rights;
  return Object.keys(out).length?{...out,rights:out.rights||'unknown'}:undefined;
 }
-let creditSongId=null;
+let creditSongId=null, creditDraft=null, creditStart='', creditOpen=new Set();
+const CREDIT_HINTS={music:'z. B. Franz Gruber (1787\u20131863)',lyrics:'z. B. Joseph Mohr (1792\u20131848)',arrangement:'Wer diese Fassung gemacht hat',source:'Liederbuch mit Jahr oder Link',copyright:'z. B. \u00a9 2026 Name'};
 function creditsSummary(song){
  const c=normalizeCredits(song?.credits);if(!c)return '';
- return [c.music&&'Musik: '+c.music,c.lyrics&&'Text: '+c.lyrics,CREDIT_RIGHTS[c.rights]].filter(Boolean).join(' · ');
+ const same=c.music&&c.music===c.lyrics;
+ return [same?'Musik und Text: '+c.music:c.music&&'Musik: '+c.music,!same&&c.lyrics&&'Text: '+c.lyrics,c.rights!=='unknown'&&CREDIT_RIGHTS[c.rights]].filter(Boolean).join(' \u00b7 ')
+   || (CREDIT_FIELDS.some(([k])=>c[k])?'Credits ansehen':'');
 }
-function openCredits(id){
+// Oeffnet zum Lesen; ohne Angaben oder aus dem Editor heraus direkt zum Bearbeiten
+function openCredits(id,edit){
  const song=getSong(id);if(!song)return;
- creditSongId=id;const c=normalizeCredits(song.credits)||{},locked=!!song.bundledId;
- byId('creditsTitle').textContent='Credits · '+song.title;
- for(const [k] of CREDIT_FIELDS){const el=byId('credit-'+k);el.value=c[k]||'';el.readOnly=locked;}
- byId('credit-rights').value=c.rights||'unknown';byId('credit-rights').disabled=locked;
- byId('creditsSave').hidden=locked;
+ creditSongId=id;
+ byId('creditsSong').textContent=song.title;
+ if(!song.bundledId&&(edit||!creditsSummary(song)))editCredits();else renderCreditsView(song);
  byId('creditsModal').classList.add('visible');
+ byId('creditsModal').querySelector('.modal-box').scrollTop=0;
 }
-function closeCredits(){byId('creditsModal').classList.remove('visible');creditSongId=null;}
-function saveCredits(){
+function creditValueHtml(value){
+ return value.split(/(https?:\/\/[^\s<>"]+)/).map((part,i)=>{
+  if(i%2===0)return esc(part.replace(/\s*\u00b7\s*$/,''));
+  let host='';try{host=new URL(part).hostname.replace(/^www\./,'');}catch(_){return esc(part);}
+  return '<br><a href="'+esc(part)+'" target="_blank" rel="noopener noreferrer">'+esc(host)+' \u00f6ffnen</a>';
+ }).join('');
+}
+function renderCreditsView(song){
+ creditDraft=null;
+ const c=normalizeCredits(song.credits)||{},row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+ byId('creditsModal').classList.remove('top');byId('creditsClose').textContent='Fertig';
+ byId('creditsBody').innerHTML='<dl class="credits-list">'+CREDIT_FIELDS.filter(([k])=>c[k]).map(([k,label])=>row(label,creditValueHtml(c[k]))).join('')+row('Rechte',CREDIT_RIGHTS[c.rights||'unknown'])+'</dl>'+
+  (song.bundledId?'<p class="credits-note">Mitgelieferte Vorlage: Diese Angaben sind fest. Wenn du den Song bearbeitest, entsteht deine eigene Kopie mit eigenen Credits.</p>'
+   :'<button type="button" class="btn quiet" onclick="editCredits()">'+ic('pencil')+'Bearbeiten</button>');
+}
+function editCredits(){
  const song=getSong(creditSongId);if(!song||song.bundledId)return;
- const value={rights:byId('credit-rights').value};for(const [k] of CREDIT_FIELDS)value[k]=byId('credit-'+k).value;
- const old=song.credits;song.credits=normalizeCredits(value);
- try{saveSongs();}catch(e){song.credits=old;toast('Credits konnten nicht gespeichert werden.');return;}
- closeCredits();if(document.body.dataset.view==='songView')renderSongPage();toast('Credits gespeichert');
+ const c=normalizeCredits(song.credits)||{};
+ creditDraft={rights:c.rights||'unknown'};for(const [k] of CREDIT_FIELDS)creditDraft[k]=c[k]||'';
+ creditStart=JSON.stringify(creditDraft);
+ creditOpen=new Set(['music','lyrics',...CREDIT_FIELDS.map(([k])=>k).filter(k=>creditDraft[k])]);
+ byId('creditsModal').classList.add('top');byId('creditsClose').textContent='Abbrechen';
+ renderCreditsForm();
+}
+function renderCreditsForm(focus){
+ const d=creditDraft,artist=getSong(creditSongId)?.artist?.trim();
+ const quick=(k,value,label)=>'<div class="credits-quick"><button type="button" onclick="fillCredit(\''+k+'\',\''+value+'\')">'+label+'</button></div>';
+ byId('creditsBody').innerHTML='<span class="credits-label" id="creditRightsLabel">Rechte</span><div class="pl-chips" role="group" aria-labelledby="creditRightsLabel">'+
+  ['own','public-domain','permission','unknown'].map(k=>'<button type="button" data-credit-right="'+k+'" aria-pressed="'+(d.rights===k)+'" onclick="setCreditRight(this.dataset.creditRight)">'+CREDIT_RIGHTS[k]+'</button>').join('')+'</div>'+
+  CREDIT_FIELDS.filter(([k])=>creditOpen.has(k)).map(([k,label])=>'<div class="credits-field"><label class="credits-label" for="credit-'+k+'">'+label+'</label><textarea id="credit-'+k+'" rows="1" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="'+esc(CREDIT_HINTS[k])+'" oninput="onCreditInput(\''+k+'\',this)">'+esc(d[k])+'</textarea>'+
+   (k==='music'&&!d.music&&artist?quick('music','artist','Interpret \u00fcbernehmen: '+esc(artist)):k==='lyrics'&&!d.lyrics&&d.music?quick('lyrics','music','Wie Musik'):'')+'</div>').join('')+
+  (CREDIT_FIELDS.some(([k])=>!creditOpen.has(k))?'<div class="pl-chips">'+CREDIT_FIELDS.filter(([k])=>!creditOpen.has(k)).map(([k,label])=>'<button type="button" onclick="showCreditField(\''+k+'\')">+ '+label+'</button>').join('')+'</div>':'')+
+  '<button type="button" class="btn" id="creditsSave" onclick="saveCredits()">Speichern</button>';
+ CREDIT_FIELDS.forEach(([k])=>{const el=byId('credit-'+k);if(el&&el.value)growCredit(el);});
+ if(focus)byId('credit-'+focus)?.focus();
+}
+function growCredit(el){el.style.height='48px';el.style.height=Math.max(48,el.scrollHeight+2)+'px';}
+function onCreditInput(k,el){
+ const was=!creditDraft[k];
+ creditDraft[k]=el.value.replace(/\n+/g,' ');growCredit(el);
+ // Vorschlaege passend ein- und ausblenden, ohne den Fokus zu verlieren
+ if((k==='music'||k==='lyrics')&&was!==!creditDraft[k]){const at=el.selectionStart;renderCreditsForm(k);byId('credit-'+k).setSelectionRange(at,at);}
+}
+function setCreditRight(k){creditDraft.rights=k;byId('creditsBody').querySelectorAll('[data-credit-right]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.creditRight===k));}
+function fillCredit(k,from){creditDraft[k]=from==='artist'?getSong(creditSongId).artist.trim():creditDraft[from];renderCreditsForm();}
+function showCreditField(k){creditOpen.add(k);renderCreditsForm(k);}
+function closeCredits(){
+ if(creditDraft&&JSON.stringify(creditDraft)!==creditStart&&!confirm('\u00c4nderungen an den Credits verwerfen?'))return;
+ byId('creditsModal').classList.remove('visible');creditSongId=null;creditDraft=null;
+}
+function saveCredits(){
+ const song=getSong(creditSongId);if(!song||song.bundledId||!creditDraft)return;
+ const old=song.credits,empty=creditDraft.rights==='unknown'&&CREDIT_FIELDS.every(([k])=>!creditDraft[k].trim());
+ if(empty)delete song.credits;else song.credits=normalizeCredits(creditDraft);
+ try{saveSongs();}catch(e){if(old===undefined)delete song.credits;else song.credits=old;toast('Credits konnten nicht gespeichert werden.');return;}
+ creditDraft=null;closeCredits();if(document.body.dataset.view==='songView')renderSongPage();toast(empty?'Credits entfernt':'Credits gespeichert');
 }
 
 function songFolderIds(song) {
@@ -3341,6 +3436,7 @@ function renderSongPage() {
   const creditsLine=byId('songCreditsLine');
   const summary=typeof creditsSummary==='function'?creditsSummary(song):'';
   if(creditsLine){creditsLine.textContent=summary;creditsLine.hidden=!summary;}
+  if(byId('creditsRowText'))byId('creditsRowText').textContent=summary||'Hinzuf\u00fcgen';
   renderSongDock();
 }
 // Nach Aenderungen am Song von aussen (Tonart, Rueckgaengig): Dokument neu aufbauen
@@ -3354,7 +3450,7 @@ function renderSongLine() {
   const t = tempoOf(song);
   byId('songHeadline').textContent = song.title;
   byId('songByline').textContent = song.artist || '';
-  byId('songMetaLine').textContent = ['Tonart ' + song.key, t.bpm + ' BPM', t.meter + '-Takt', song.notes].filter(Boolean).join(' \u00b7 ');
+  byId('songMetaLine').textContent = ['Tonart ' + song.key, t.bpm + ' BPM', t.meter + '-Takt', !song.bundledId && song.notes].filter(Boolean).join(' \u00b7 ');
 }
 
 // --- Leiste: Abspielen mit Optionen ---
@@ -3561,7 +3657,7 @@ function drawChords() {
   });
 }
 function renderEditorHint() {
-  byId('songHint').textContent = ed.kbd ? 'Schreib einfach los. Die Akkorde wandern mit ihrem Wort mit.' : 'Tippe auf ein Wort und w\u00e4hle den Akkord. Akkorde lassen sich ziehen.';
+  byId('songHint').innerHTML = (ed.kbd ? 'Schreib einfach los. Die Akkorde wandern mit ihrem Wort mit.' : 'Tippe auf ein Wort und w\u00e4hle den Akkord. Akkorde lassen sich ziehen.') + helpMark('edit');
 }
 
 // --- Editor: Akkorde setzen, verschieben, loeschen ---
@@ -7094,7 +7190,7 @@ function soundLenText({ unit, step }) { return step.label + (unit === 'b' && !st
 function soundLenHtml(song) {
   const at = soundLenAt(song), text = soundLenText(at), max = at.steps.length - 1;
   const unit = (k, label, name) => '<button type="button" data-k="lenunit:' + k + '" aria-pressed="' + (at.unit === k) + '" aria-label="' + name + '" onclick="playerSet(this.dataset.k)">' + label + '</button>';
-  return '<div class="opt-len"><span>Klangdauer<em>' + text + '</em></span>' +
+  return '<div class="opt-len"><span><b>Klangdauer' + helpMark('length') + '</b><em>' + text + '</em></span>' +
     '<input type="range" data-k="len" min="0" max="' + max + '" step="1" value="' + at.i + '" style="--p:' + at.i / max * 100 + '%" aria-label="Klangdauer" aria-valuetext="' + text + '" oninput="setSoundLen(+this.value)" onchange="previewSoundLen()">' +
     '<span class="opt-unit" role="group" aria-label="Einheit der Klangdauer">' + unit('b', 'Takt', 'In Schl\u00e4gen und Takten') + unit('s', 'Sek.', 'In Sekunden') + '</span></div>';
 }
@@ -7153,8 +7249,8 @@ function playbackOptionsHtml(inPlayer) {
   const toggle = (k, label, on) => '<button type="button" role="switch" aria-checked="' + on + '" data-k="' + k + '" onclick="playerSet(this.dataset.k)"><span>' + label + '</span><span class="pl-switch"></span></button>';
   const round = (k, icon, label) => '<button type="button" class="opt-round" data-k="' + k + '" onclick="playerSet(this.dataset.k)" aria-label="' + label + '">' + ic(icon) + '</button>';
   const choice = lineBarsChoice(song), bars = choice === 'auto' ? 'Automatisch' : fmtNum(lineBarsOf(song)) + (lineBarsOf(song) === 1 ? ' Takt' : ' Takte');
-  return '<h4>Wiedergabe</h4><div class="pl-tiles two">' + btn('sound:1', sound, 'Mit Ton', PL_SOUND_ON) + btn('sound:0', !sound, 'Nur Text', PLAYER_VIEWS[0][2]) + '</div>' +
-    '<h4>Ansicht</h4><div class="pl-tiles">' + PLAYER_VIEWS.map(([k, l, icon]) => btn('view:' + k, k === playerView, l, icon)).join('') + '</div>' +
+  return '<h4>Wiedergabe' + helpMark('mode') + '</h4><div class="pl-tiles two">' + btn('sound:1', sound, 'Mit Ton', PL_SOUND_ON) + btn('sound:0', !sound, 'Nur Text', PLAYER_VIEWS[0][2]) + '</div>' +
+    '<h4>Ansicht' + helpMark('views') + '</h4><div class="pl-tiles">' + PLAYER_VIEWS.map(([k, l, icon]) => btn('view:' + k, k === playerView, l, icon)).join('') + '</div>' +
     (sound ? '<h4>Instrument</h4><div class="pl-tiles">' + PLAYER_INSTRUMENTS.map(g => btn('group:' + g[0], g === group, g[0], g[2])).join('') + '</div>' +
     '<div class="pl-chips">' + group[1].map(([k, l]) => btn('inst:' + k, k === instrument, l)).join('') + '</div>' : '') +
     '<div class="pl-rows">' + (sound ? soundLenHtml(song) : '') +
@@ -7368,7 +7464,7 @@ function updateTempoUi() {
   if (playScreenMode === 'teleprompter' && document.body.dataset.view === 'viewPlay') updateScrollUi();
   else updatePlayerTempo();
   renderBeats();
-  if (song) byId('playScreenSub').textContent = [song.artist, song.key, song.notes].filter(Boolean).join(' \u00b7 ');
+  if (song) byId('playScreenSub').textContent = [song.artist, song.key, !song.bundledId && song.notes].filter(Boolean).join(' \u00b7 ');
 }
 
 // --- Chord Player ---
@@ -8430,7 +8526,7 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
     if (!jr_state.chordEvents.length) jr_resetForNewRecording();
     jr_loadMinDur();
     if (typeof setView === 'function') setView('jamRecorderView');
-    setHeader('Jam Recorder<span class="jr-beta-badge">Beta</span>', false, '<button class="icon-btn" onclick="jr_openInfoModal()" aria-label="Anleitung">' + ic('info') + '</button>');
+    setHeader('Jam Recorder<span class="jr-beta-badge">Beta</span>', false);
     setActiveNav('navRec');
     if (!jr_isSupported()) {
       const warn = jr_$('jr_compatWarning');
@@ -8461,22 +8557,8 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
   }
 
   // Info modal
-  function jr_openInfoModal() {
-    const m = jr_$('jr_infoModal');
-    if (m) m.classList.add('visible');
-  }
-  function jr_closeInfoModal() {
-    const m = jr_$('jr_infoModal');
-    if (m) m.classList.remove('visible');
-  }
-  function jr_onInfoBackdrop(e) {
-    // Close when the backdrop itself is clicked (content has its own stopPropagation)
-    if (e && e.target && e.target.id === 'jr_infoModal') jr_closeInfoModal();
-  }
-
   function jr_close() {
     if (jr_state.recording) jr_stopRecording();
-    jr_closeInfoModal();
     if (typeof navigateBack === 'function') navigateBack();
     else if (typeof showSongList === 'function') showSongList();
   }
@@ -8982,11 +9064,9 @@ if (navigator.serviceWorker && location.protocol !== 'file:') {
   window.jr_resetForNewRecording = jr_resetForNewRecording;
   window.jr_saveAsSong = jr_saveAsSong;
   window.jr_onMinDurChange = jr_onMinDurChange;
-  window.jr_openInfoModal = jr_openInfoModal;
-  window.jr_closeInfoModal = jr_closeInfoModal;
-  window.jr_onInfoBackdrop = jr_onInfoBackdrop;
 })();
 window.rcAppInitialized=true;
+if(typeof helpInit==='function')helpInit();
 </script>
 <script>rcBoot(document.getElementById("rcAppSource").textContent);</script>
 </body>

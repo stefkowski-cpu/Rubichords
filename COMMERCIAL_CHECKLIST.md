@@ -1,6 +1,6 @@
 # RubiChord – verbindliche Produkt- und Release-Checkliste
 
-Stand: 0.5.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
+Stand: 0.7.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 
 ## Technik
 - [x] Eigenständiger, bereinigter Quellstand ohne private Infrastruktur.
@@ -40,7 +40,9 @@ Stand: 0.5.0, interne Abspaltung. Keine öffentliche Veröffentlichung.
 - [ ] Geschäftsmodell und Preisstrategie.
 - [ ] Native Verpackung, Apple-/Android-Richtlinien und Store-Tests.
 - [ ] Hosting und App-Update-Konzept entscheiden, keine automatische Veröffentlichung.
-- [ ] Produktwebsite, Onboarding, Tutorials, Marketing, Support und Fehlerkanal.
+- [x] Einführung beim ersten Start und kontextbezogene Hilfe in der App, offline und ohne Nutzungsdaten.
+- [ ] Einführung mit 3 bis 5 Personen testen, die die App nicht kennen.
+- [ ] Produktwebsite, Marketing, Support und Fehlerkanal.
 - [ ] Release-Freigabe durch den Projektinhaber.
 
 ## Offene Risiken
