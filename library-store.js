@@ -53,6 +53,10 @@ async function rcWriteState(values,expected,recordings,migrationVerified=true){
   };
  });
 }
+// Bewusst zur Hauptbibliothek gewechselt: Diese Arbeitskopien oeffnen sich nicht mehr von selbst, bleiben aber sicherbar.
+const RC_SETTLED='rubichord-erledigte-arbeitskopien';
+function rcSettled(){try{const v=JSON.parse(window.localStorage.getItem(RC_SETTLED));return Array.isArray(v)?v:[];}catch{return [];}}
+function rcSettleCopies(){try{window.localStorage.setItem(RC_SETTLED,JSON.stringify(rcRecoveryCopies().map(c=>c.key)));}catch{}}
 function rcRecoveryCopies(){
  const copies=[];try{const store=window.localStorage;for(let i=0;i<store.length;i++){const k=store.key(i);if(!k?.startsWith(RC_FALLBACK))continue;
  try{const item=JSON.parse(store.getItem(k));rcCheckLegacy(item.values);if(item.values&&typeof item.at==='string')copies.push({...item,key:k});}catch{}}
@@ -91,7 +95,8 @@ async function rcInitialize(){
   rcCheckLegacy(state.values);rcValues=rcOwnValues(state.values);rcRevision=state.revision;rcReady=true;
   rcStoredBytes=new Blob([JSON.stringify(rcValues)]).size;
   // Do not silently overwrite recovered emergency work, even if IndexedDB works again.
-  if(copies.length&&!window.sessionStorage?.getItem('rubichord_resume_main'))rcEnterFallback(copies[0].values,'Notfall-Arbeitskopie vorhanden. Sichere sie extern und führe sie bewusst mit der Hauptbibliothek zusammen.');
+  const settled=rcSettled(),open=copies.filter(c=>!settled.includes(c.key));
+  if(open.length&&!window.sessionStorage?.getItem('rubichord_resume_main'))rcEnterFallback(open[0].values,'Notfall-Arbeitskopie vorhanden. Sichere sie extern und führe sie bewusst mit der Hauptbibliothek zusammen.');
   rcPaintState();
  }catch(e){
   if(!legacy&&!copies.length&&!state?.values)throw e;

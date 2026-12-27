@@ -1,4 +1,4 @@
-# RubiChord · 0.10.2 (interne Entwicklungsversion)
+# RubiChord · 0.10.3 (interne Entwicklungsversion)
 
 Ein eigenständiges Local-first-Musikwerkzeug für eigene oder berechtigt bereitgestellte Songtexte und Akkorde.
 
@@ -86,6 +86,12 @@ Credits öffnen als Blatt zum Lesen und werden erst auf Wunsch bearbeitet (entsp
 
 ### 0.9.0 – Griffe vor der Auswahl ansehen
 In „Kann ich“ lassen sich die Griffe vor der Auswahl ansehen: „Griffe zeigen“ macht aus den Akkorden Kacheln mit Griffbild (wird gemerkt), sonst erscheint der Griff beim Darüberfahren mit der Maus oder beim Halten mit dem Finger. Ein Tipp oder Klick wählt weiterhin sofort aus. Gezeigt wird Gitarre oder Klavier wie im Editor, umschaltbar direkt über den Kacheln. Entspricht SongChord v79.
+
+### 0.10.3 – Korrekturen aus der Prüfung vom 27.12.2026
+- **Dateien und Backup:** Vergleich berücksichtigt Taktart, Zwischenzeilen, Credits, Griffe und Bild. „Ersetzen“ ersetzt ganz. Mitgebrachte Setlists zeigen nach dem Kopieren auf die Kopie, auch beim Zusammenführen eines Backups.
+- **Vorlagen:** Tonart und Kapo sind Spieleinstellungen, eine umgestimmte Vorlage bleibt nach der Wiederherstellung geschützt. 2/4-Vorlagen laufen im 2/4-Takt. Abbrechen verwirft die gerade angelegte Kopie.
+- **Notfallkopien:** Nach dem bewussten Wechsel zur Hauptbibliothek öffnen sich alte Arbeitskopien nicht mehr von selbst, bleiben aber sicherbar.
+- **Recorder, Bedienung:** wie SongChord v83 (Mikrofonstart, Entwürfe, Rückgängig, Tempo, Tastatur, Dialoge, schmale Displays, Credits auf dem Ausdruck).
 
 ### 0.10.2 – Wischen für Setlists und am Computer, Kapodaster im Editor
 - **Kapodaster im Editor:** eigene Kachel neben der Tonart, solange Gitarrengriffe gezeigt werden. Die Tonart ist auch hier die klingende.

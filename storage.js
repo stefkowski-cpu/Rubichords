@@ -8,6 +8,19 @@ function rcChord(c){
   if(!c||typeof c.chord!=='string'||!(GRIP_NAME_RE.test(c.chord)||(typeof isValidChord==='function'&&isValidChord(c.chord))))throw Error('Ungültiger Akkord');
   return {id:rcId(c.id),chord:c.chord,charIndex:Math.max(0,Math.min(100000,Math.floor(Number(c.charIndex)||0)))};
 }
+// Gleicher Text, gleiche Stellen und jeder Akkord um denselben Abstand verschoben
+function rcTunedLike(sections,key,original){
+  const pc=n=>{const p=parseChordRoot(n);return p&&typeof noteToSemitone(p.root)==='number'?[noteToSemitone(p.root),p.modifier]:null;};
+  const parts=name=>name.split('/').map(pc),a=pc(key||''),b=pc(original.key);
+  if(!a||!b||a[1]!==b[1]||sections.length!==original.sections.length)return false;
+  const same=(x,y)=>{const p=parts(x),q=parts(y),d=p[0]&&q[0]?(p[0][0]-q[0][0]+12)%12:-1;
+    if(d<0||p.length!==q.length)return -1;
+    return p.every((v,i)=>v&&q[i]&&(v[0]-q[i][0]+12)%12===d&&v[1]===q[i][1])?d:-1;};
+  const want=(a[0]-b[0]+12)%12;
+  return sections.every((sec,i)=>{const o=original.sections[i];
+    return sec.type===o.type&&sec.label===o.label&&!Object.values(sec._spacerChords||{}).some(v=>v.length)&&sec.lines.length===o.lines.length&&sec.lines.every((l,j)=>{const m=o.lines[j];
+      return l.text===m.text&&l.chords.length===m.chords.length&&l.chords.every((c,k)=>c.charIndex===m.chords[k].charIndex&&same(c.chord,m.chords[k].chord)===want);});});
+}
 async function rcSanitizeSong(s){
   if(!s||typeof s.title!=='string'||!Array.isArray(s.sections)||s.sections.length>10000)throw Error('Ungültige Songdatei');
   const sections=s.sections.map(sec=>{
@@ -26,11 +39,12 @@ async function rcSanitizeSong(s){
   if(Array.isArray(s.folderIds)){result.folderIds=[...new Set(s.folderIds.filter(rcSafeId))];result.folderId=result.folderIds[0]||null;}
   else if(Object.prototype.hasOwnProperty.call(s,'folderId'))result.folderId=rcSafeId(s.folderId)?s.folderId:null;
   if(typeof normalizeCredits==='function'&&normalizeCredits(s.credits))result.credits=normalizeCredits(s.credits);
-  if(typeof STARTER_DEFS!=='undefined'&&STARTER_DEFS.some(d=>d.slug===s.bundledId&&s.id==='starter-song-'+d.slug)){
-    const def=STARTER_DEFS.find(d=>d.slug===s.bundledId);
+  // Auch ohne Kennung erkennen: fruehere Backups verloren sie nach dem Transponieren
+  if(typeof STARTER_DEFS!=='undefined'&&STARTER_DEFS.some(d=>s.id==='starter-song-'+d.slug)){
+    const def=STARTER_DEFS.find(d=>s.id==='starter-song-'+d.slug);
     const original=starterSong(def);
-    const musical=sections=>JSON.stringify(sections.map(sec=>({type:sec.type,label:sec.label,lines:sec.lines.map(l=>({text:l.text,chords:l.chords.map(c=>[c.chord,c.charIndex])}))})));
-    if(musical(result.sections)===musical(original.sections)&&s.title===original.title&&s.artist===original.artist&&s.key===original.key){
+    // Tonart und Kapo sind Spieleinstellungen: Eine umgestimmte Vorlage bleibt eine Vorlage
+    if(rcTunedLike(result.sections,s.key,original)&&s.title===original.title&&s.artist===original.artist){
       result.bundledId=def.slug;result.credits=original.credits;
     }
   }
@@ -165,7 +179,7 @@ async function rcResumeMain(){
   const state=await rcReadState();if(!state?.migrationVerified)throw Error('Hauptbibliothek noch nicht vollständig migriert.');
   if(!confirm('Zur Hauptbibliothek wechseln? Sichere deine Notfalländerungen zuerst extern. Arbeitskopien bleiben erhalten.'))return;
   if(rcFallback&&!rcFallbackPersisted){rcPersistFallback();if(!rcFallbackPersisted){alert('Arbeitskopie nicht lokal gesichert. Bitte zuerst extern exportieren.');return;}}
-  window.sessionStorage.setItem('rubichord_resume_main','1');location.reload();
+  rcSettleCopies();window.sessionStorage.setItem('rubichord_resume_main','1');location.reload();
  }catch(e){alert('Hauptbibliothek nicht verfügbar: '+e.message);}
 }
 // Schutz vor automatischem Loeschen: true = zugesagt, false = noch nicht, sonst nicht pruefbar
@@ -228,7 +242,7 @@ async function rcRestoreBackup(data){
 function rcCancelRestore(){if(rcRestoreBusy)return;rcStaged=null;document.getElementById('rcRestoreModal').classList.remove('visible');}
 function rcMergeLibrary(current,staged,media,strategy){
  const result={...current},read=(obj,key)=>JSON.parse(obj[key]||'[]');
- const ss=read(current,STORAGE_KEY),ff=read(current,FOLDERS_KEY),gg=read(current,GRIP_STORAGE),folderMap=new Map();
+ const songMap=new Map(),ss=read(current,STORAGE_KEY),ff=read(current,FOLDERS_KEY),gg=read(current,GRIP_STORAGE),folderMap=new Map();
  for(const f of read(staged.next,FOLDERS_KEY)){
   const old=ff.find(x=>x.id===f.id);if(!old){ff.push(f);folderMap.set(f.id,f.id);}
   else if(old.name===f.name)folderMap.set(f.id,f.id);
@@ -238,10 +252,11 @@ function rcMergeLibrary(current,staged,media,strategy){
   if(Array.isArray(s.folderIds)){s.folderIds=[...new Set(s.folderIds.map(id=>folderMap.get(id)||id).filter(id=>ff.some(f=>f.id===id)))];s.folderId=s.folderIds[0]||null;}
   else if(s.folderId&&folderMap.has(s.folderId))s.folderId=folderMap.get(s.folderId);
   const i=ss.findIndex(x=>x.id===s.id);
-  if(i<0)ss.push(s);else if(strategy==='replace'&&!ss[i].bundledId)ss[i]=s;else if(strategy==='copy'){const copy={...s,id:uid(),title:s.title+' (Kopie)'};delete copy.bundledId;ss.push(copy);}
+  if(i<0)ss.push(s);else if(strategy==='replace'&&!ss[i].bundledId)ss[i]=s;else if(strategy==='copy'){const copy={...s,id:uid(),title:s.title+' (Kopie)'};delete copy.bundledId;ss.push(copy);songMap.set(s.id,copy.id);}
  }
  const ll=read(current,SETLIST_KEY);
- for(const l of read(staged.next,SETLIST_KEY)){const i=ll.findIndex(x=>x.id===l.id);if(i<0)ll.push(l);else if(strategy==='replace')ll[i]=l;else if(strategy==='copy'&&JSON.stringify(ll[i])!==JSON.stringify(l))ll.push({...l,id:uid(),name:l.name+' (Kopie)'});}
+ for(const l of read(staged.next,SETLIST_KEY)){for(const x of l.items)if(songMap.has(x.songId))x.songId=songMap.get(x.songId); // Listen aus dem Backup zeigen auf die mitgebrachten Kopien
+  const i=ll.findIndex(x=>x.id===l.id);if(i<0)ll.push(l);else if(strategy==='replace')ll[i]=l;else if(strategy==='copy'&&JSON.stringify(ll[i])!==JSON.stringify(l))ll.push({...l,id:uid(),name:l.name+' (Kopie)'});}
  for(const g of read(staged.next,GRIP_STORAGE))if(!gg.some(x=>x.name===g.name&&(x.kind||'guitar')===(g.kind||'guitar')))gg.push(g);
  result[STORAGE_KEY]=JSON.stringify(ss);result[FOLDERS_KEY]=JSON.stringify(ff);result[GRIP_STORAGE]=JSON.stringify(gg);result[SETLIST_KEY]=JSON.stringify(ll);
  const recordings=[...media];for(const r of staged.recordings){const i=recordings.findIndex(x=>x.id===r.id);if(i<0)recordings.push(r);else if(strategy==='replace')recordings[i]=r;else if(strategy==='copy')recordings.push({...r,id:uid()});}

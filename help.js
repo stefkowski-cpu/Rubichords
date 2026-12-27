@@ -268,7 +268,7 @@ function tourPaint() {
     const gap = 16;
     if (r.top - gap - h > safe + 8) top = r.top - gap - h;
     else if (r.bottom + gap + h < vh - 8) top = r.bottom + gap;
-    else top = r.top > vh / 2 ? safe + 8 : vh - h - 8;
+    else top = r.top > vh / 2 ? safe + 8 : vh - h - 4;
     left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12);
     // Reicht oben und unten der Platz nicht (Querformat): neben die Stelle
     if (top < r.bottom && top + h > r.top) left = r.left > vw / 2 ? Math.max(12, r.left - gap - w) : Math.min(vw - w - 12, r.right + gap);
